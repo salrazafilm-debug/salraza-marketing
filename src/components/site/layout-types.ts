@@ -166,7 +166,7 @@ export const SECTION_LIBRARY: Record<SectionType, LibraryEntry> = {
     description: "Big SALRAZA title, scribbles and the photo strip.",
     single: true,
     defaults: {
-      sig: "Bruce & Elena",
+      sig: "Bruce",
       title: "SALRAZA",
       tagline: "Social media, photography & websites.",
       spark: "The sky is the limit.",
@@ -180,7 +180,7 @@ export const SECTION_LIBRARY: Record<SectionType, LibraryEntry> = {
     description: "One big sentence in three colours.",
     single: false,
     defaults: {
-      eyebrow: "Bruce & Elena",
+      eyebrow: "Bruce",
       part1: "We frame",
       part2: "your story like it belongs",
       part3: "on the big screen",
@@ -220,11 +220,11 @@ export const SECTION_LIBRARY: Record<SectionType, LibraryEntry> = {
   },
   about: {
     label: "About us",
-    description: "Bruce & Elena with signatures.",
+    description: "Bruce with signature.",
     single: true,
     defaults: {
       eyebrow: "About us",
-      title: "Bruce & Elena",
+      title: "Bruce",
       body:
         "We love camera work — it's our passion and we love helping people. That is our brand. We want to share our skills and talents to help everyone with a want to grow their business — in the end we are all family in this infinite universe.",
     },
@@ -562,7 +562,7 @@ export function parseLayout(value: unknown): HomeLayout | null {
     if (about >= 0) list.push(...list.splice(about, 1));
   }
   if ((value as { arranged?: unknown }).arranged !== 2) {
-    // v2: remove a stray "Bruce & Elena" left under the vault card, and the
+    // v2: remove a stray "Bruce" left under the vault card, and the
     // fixed height that left an empty gap before the quote form.
     const vault = out.sections.find((s) => s.type === "vault");
     if (vault) {
@@ -622,7 +622,27 @@ export function parseLayout(value: unknown): HomeLayout | null {
     }
   }
   out.arranged = 4;
-  return out;
+  return scrubElena(out);
+}
+
+/**
+ * Bruce & Elena is no longer on the site. Layouts saved before that still hold
+ * her name and signature, so take them out whenever a layout is loaded.
+ */
+function scrubElena(layout: HomeLayout): HomeLayout {
+  const cleanText = (text: string) => text.replace(/Bruce\s*(?:&amp;|&|and)\s*Elena/gi, "Bruce");
+  const sections = layout.sections.map((sec) => {
+    const next = { ...sec } as Section & { els?: El[] };
+    if (next.els) {
+      const kept = next.els
+        .filter((e) => !/elena/i.test(e.text ?? ""))
+        .map((e) => (e.text ? { ...e, text: cleanText(e.text) } : e));
+      if (kept.length) next.els = kept;
+      else delete next.els;
+    }
+    return next as Section;
+  });
+  return { ...layout, sections: JSON.parse(cleanText(JSON.stringify(sections))) as Section[] };
 }
 
 /**

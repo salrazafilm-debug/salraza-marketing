@@ -217,11 +217,6 @@ function About({ s }: { s: Section }) {
               alt="Bruce's signature"
               className="h-auto w-24 invert mix-blend-screen light:invert-0 light:mix-blend-multiply sm:w-40"
             />
-            <img
-              src="/signatures/elena-signature-clear.webp"
-              alt="Elena's signature"
-              className="h-auto w-32 invert light:invert-0 sm:w-[213px]"
-            />
           </Reveal>
         </Movable>
       </div>

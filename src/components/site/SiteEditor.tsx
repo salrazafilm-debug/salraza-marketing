@@ -422,8 +422,8 @@ function newElId() {
 }
 
 const ELEMENT_DEFAULTS: Record<"text" | "button" | "shape" | "signature", Omit<El, "id">> = {
-  // The small spaced "Bruce & Elena" label (same size and colour as the section labels).
-  signature: { kind: "text", x: 35, y: 30, w: 30, z: 10, text: "Bruce & Elena", size: 0.85, weight: 400, font: "sans", upper: true, track: 0.3, tone: "warm", align: "center" },
+  // The small spaced "Bruce" label (same size and colour as the section labels).
+  signature: { kind: "text", x: 35, y: 30, w: 30, z: 10, text: "Bruce", size: 0.85, weight: 400, font: "sans", upper: true, track: 0.3, tone: "warm", align: "center" },
   text: { kind: "text", x: 12, y: 80, w: 40, z: 10, text: "New text — double-click to edit", size: 2.6, weight: 700, font: "display", upper: true },
   button: { kind: "button", x: 12, y: 80, w: 20, z: 10, text: "Click me", size: 1.2, weight: 700, font: "sans", radius: 999, href: "/#quote" },
   shape: { kind: "shape", x: 12, y: 80, w: 24, h: 120, z: 2, fill: "#8e1b3a", radius: 16, opacity: 0.9 },
