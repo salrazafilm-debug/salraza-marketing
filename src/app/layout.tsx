@@ -5,7 +5,7 @@ import "./globals.css";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 const title = "Salraza Marketing — Social media, photography & video";
 const description =
-  "Salraza Marketing is Bruce and Elena: social media management, photography and short-form video. We treat clients like family and take them as far as they can go.";
+  "Salraza Marketing is Bruce: social media management, photography and short-form video. We treat clients like family and take them as far as they can go.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

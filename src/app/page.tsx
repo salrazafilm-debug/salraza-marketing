@@ -169,9 +169,9 @@ export default function Home() {
           />
           <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
             <p className="text-caption uppercase tracking-wide text-golden-hour/70">About us</p>
-            <span className="text-script-accent text-marker-purple">B&amp;E</span>
+            <span className="text-script-accent text-marker-purple">B</span>
             <h2 className="text-headline">
-              <Highlight variant="white">Bruce &amp; Elena</Highlight>
+              <Highlight variant="white">Bruce</Highlight>
             </h2>
             <p
               className="max-w-xl text-body text-golden-hour/85"
@@ -207,12 +207,6 @@ export default function Home() {
                 src="/signatures/bruce-signature.png"
                 alt="Bruce's signature"
                 className="h-auto w-28 invert mix-blend-screen sm:w-40"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/signatures/elena-signature.webp"
-                alt="Elena's signature"
-                className="h-auto w-[149px] invert mix-blend-screen sm:w-[213px]"
               />
             </div>
           </div>
