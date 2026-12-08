@@ -42,6 +42,10 @@ export default async function AdminDashboardPage() {
           </div>
 
           {/* The site editor: the main way to change the homepage. */}
+          <Link href="/admin/dashboard/brand-lab" className="focus-brand mt-8 flex items-center justify-between rounded-2xl border border-line p-6 hover:border-spark">
+            <div><p className="text-subhead text-ink">Brand Lab Studio</p><p className="text-caption mt-2 text-warm-text">Review creative passports, prepare invitations and Vision Boards.</p></div>
+            <span aria-hidden="true">→</span>
+          </Link>
           <Link
             href="/admin/dashboard/site"
             className="focus-brand group relative mt-8 flex flex-col gap-4 overflow-hidden rounded-2xl border border-line p-6 transition hover:border-spark sm:flex-row sm:items-center sm:justify-between sm:p-8"

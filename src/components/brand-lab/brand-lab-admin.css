@@ -1,0 +1,190 @@
+.bl-admin {
+  max-width: 1400px;
+  margin: auto;
+  padding: 2rem clamp(1rem, 4vw, 4rem) 6rem;
+  color: var(--ink);
+}
+.bl-admin-head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-muted);
+}
+.bl-admin-head a {
+  color: var(--spark);
+}
+.bl-admin h1,
+.bl-admin h2,
+.bl-admin h3 {
+  font-family: var(--font-display);
+  overflow-wrap: break-word;
+}
+.bl-admin h1 {
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  margin: 2rem 0 0.5rem;
+}
+.bl-admin h2 {
+  font-size: 1.5rem;
+}
+.bl-admin h3 {
+  font-size: 1.1rem;
+  margin-top: 2rem;
+}
+.bl-admin > p {
+  color: var(--ink-muted);
+}
+.bl-admin-message {
+  padding: 1rem;
+  border: 1px solid var(--spark);
+}
+.bl-admin-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr);
+  gap: 2rem;
+  margin-top: 3rem;
+}
+.bl-admin-grid > section {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+  min-width: 0;
+}
+.bl-admin-grid > section > button:not(.bl-admin-primary) {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  border: 1px solid var(--line);
+  padding: 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  margin-bottom: 0.5rem;
+}
+.bl-admin-grid > section > button.active {
+  border-color: var(--spark);
+}
+.bl-admin-grid small {
+  color: var(--ink-muted);
+}
+.bl-admin-answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.bl-admin-answers > div {
+  border-bottom: 1px solid var(--line);
+  padding: 0.7rem 0;
+  overflow-wrap: anywhere;
+}
+.bl-admin-answers strong,
+.bl-admin-answers span {
+  display: block;
+}
+.bl-admin-answers strong {
+  text-transform: capitalize;
+  color: var(--spark);
+  font-size: 0.8rem;
+}
+.bl-admin-uploads {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+.bl-admin-uploads img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+}
+.bl-admin-uploads a {
+  color: var(--ink);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.bl-admin :is(input, textarea, select) {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 0.7rem;
+  width: 100%;
+}
+.bl-admin textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+.bl-admin-detail > textarea {
+  display: block;
+  margin: 1rem 0;
+}
+.bl-admin-detail > label {
+  display: block;
+  margin: 1rem 0;
+}
+.bl-admin-detail > label textarea {
+  display: block;
+  margin-top: 0.4rem;
+}
+.bl-admin-primary {
+  padding: 0.8rem 1.2rem;
+  border: 0;
+  background: var(--spark);
+  color: var(--on-highlighter);
+  font-weight: 700;
+}
+.bl-admin-fields {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+.bl-admin-invite-link {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.bl-admin-invite-link button,
+.bl-admin-invite button {
+  border: 1px solid var(--spark);
+  background: none;
+  color: var(--spark);
+  padding: 0.5rem;
+}
+.bl-admin-invite {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
+}
+.bl-admin-invite small {
+  display: block;
+}
+.bl-admin-assets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+.bl-admin-assets > div {
+  font-size: 0.8rem;
+}
+.bl-admin-assets img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+}
+.bl-admin :is(a, button, input, textarea, select):focus-visible {
+  outline: 3px solid var(--spark);
+  outline-offset: 3px;
+}
+@media (max-width: 800px) {
+  .bl-admin-grid {
+    grid-template-columns: 1fr;
+  }
+  .bl-admin-answers {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 500px) {
+  .bl-admin-uploads,
+  .bl-admin-assets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

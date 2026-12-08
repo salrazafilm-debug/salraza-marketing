@@ -69,6 +69,35 @@ Logos and fonts live in `public/` and `src/app/fonts.ts`, sourced
 from the Salraza Marketing brand kit. Color and type tokens are defined in
 `src/app/globals.css`.
 
+## The Brand Lab (feature branch)
+
+The public discovery experience is at `/brand-lab`. SALRAZA Studio manages
+submissions, invitations, visual assets and Vision Boards at
+`/admin/dashboard/brand-lab` using the existing admin session.
+
+Before testing submissions, apply
+`supabase/migrations/20261208063631_brand_lab.sql` to a **separate preview
+Supabase project** and set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`,
+`SESSION_SECRET` and `ADMIN_PASSWORD_HASH` in that preview environment.
+`RESEND_API_KEY`, `RESEND_FROM_EMAIL` and `QUOTE_TO_EMAIL` enable confirmation
+and studio notification emails. Without Resend, submissions are still saved,
+but visitors are told the confirmation email was not sent.
+
+Inspiration images upload directly to the private `brand-lab-private` bucket
+through short-lived signed URLs. The submission route checks file signatures,
+size and ownership tickets before moving them into the client's private
+passport. Visitors can save a draft locally on the same device, download a
+plain-text passport, and review a submitted passport through its private link.
+The private link should be treated like a password. Uploaded images are never
+placed in the public directory or a public bucket.
+
+The initial inspiration sheet uses nine existing SALRAZA portfolio images.
+Additional original or properly licensed options can be added in SALRAZA
+Studio. The broader 89-asset library described in the creative brief is an
+editorial content task and has not been populated with placeholder imagery.
+The migration and private upload flow need an end-to-end run against the
+intended preview database before production release.
+
 ## Deploying
 
 Built for [Vercel](https://vercel.com):
