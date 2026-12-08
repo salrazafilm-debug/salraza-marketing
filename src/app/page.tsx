@@ -24,10 +24,10 @@ export default async function Home() {
       <main className="overflow-x-clip">
         <HomeSections layout={layout} slots={{ gallery: <PortfolioGrid limit={6} />, quote: <QuoteForm /> }} />
         <section className="mx-auto max-w-[1200px] border-t border-line px-4 py-20 sm:px-6" aria-labelledby="brand-lab-heading">
-          <p className="font-script text-3xl text-spark">A free creative experience by SALRAZA</p>
+          <p className="font-script text-3xl text-spark">Work with us</p>
           <div className="mt-5 grid items-end gap-8 md:grid-cols-[1.5fr_1fr]">
-            <h2 id="brand-lab-heading" className="font-display text-4xl font-black leading-tight text-ink sm:text-6xl">YOU HAVE A STORY.<br />LET&apos;S MAKE IT ICONIC.</h2>
-            <div><p className="mb-6 max-w-md text-lg text-ink-muted">Explore your colors, visual direction and creative possibilities in The Brand Lab.</p><Link href="/brand-lab" className="focus-brand inline-flex bg-spark px-6 py-4 font-bold text-on-highlighter hover:bg-accent hover:text-white">Enter the Brand Lab</Link></div>
+            <h2 id="brand-lab-heading" className="font-display text-4xl font-black leading-tight text-ink sm:text-6xl">TELL US WHERE YOU WANT TO GO.</h2>
+            <div><p className="mb-6 max-w-md text-lg text-ink-muted">Take a few minutes in the SALRAZA Brand Lab to explore your style and tell us your goals.</p><Link href="/brand-lab" className="focus-brand inline-flex bg-spark px-6 py-4 font-bold text-on-highlighter hover:bg-accent hover:text-white">Discover your brand</Link></div>
           </div>
         </section>
       </main>

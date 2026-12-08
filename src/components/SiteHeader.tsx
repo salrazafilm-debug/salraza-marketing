@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 const NAV_LINKS = [
   { href: "/#services", label: "What we do" },
   { href: "/portfolio", label: "Photography" },
-  { href: "/brand-lab", label: "Brand Lab" },
+  { href: "/brand-lab", label: "Work with us" },
 ];
 
 const MEDIA_VAULT_LINK = { href: "/clients", label: "Media Vault" };
