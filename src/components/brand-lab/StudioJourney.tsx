@@ -867,7 +867,7 @@ export function StudioJourney(p: Props) {
               {p.sent && (
                 <p role="status">
                   Your vision is with SALRAZA.{" "}
-                  <a href={p.privateLink}>View your private passport</a>
+                  {p.privateLink && <a href={p.privateLink}>View your private passport</a>}
                 </p>
               )}
               <small>
