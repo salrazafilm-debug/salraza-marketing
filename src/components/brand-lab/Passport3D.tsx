@@ -3,6 +3,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { BrandLabAnswers } from "@/lib/brand-lab";
+import { COLORS } from "@/lib/brand-lab";
 import "./passport-3d.css";
 const W = 1.2,
   H = 1.6,
@@ -30,8 +31,14 @@ function lines(
   y: number,
   size = 35,
   color = "#622535",
+  font = "Georgia",
 ) {
-  ctx.font = `${size}px Georgia`;
+  const emphasis = font.startsWith("bold ")
+    ? "bold "
+    : font.startsWith("italic ")
+      ? "italic "
+      : "";
+  ctx.font = `${emphasis}${size}px ${font.replace(/^(bold|italic) /, "")}`;
   ctx.fillStyle = color;
   ctx.textAlign = "center";
   let row = "";
@@ -57,14 +64,27 @@ function pageTexture(
   canvas.height = 1200;
   const c = canvas.getContext("2d")!;
   c.drawImage(image, 0, 0, 900, 1200);
-  let y = 390;
+  let y = 295;
   if (side === 0) {
-    y = lines(c, a.brand || "Your next chapter", y, 72);
+    const brandFont =
+      a.typography === "Minimal" || a.typography === "Futuristic"
+        ? "Arial"
+        : a.typography === "Handwritten"
+          ? "cursive"
+          : "Georgia";
+    y = lines(
+      c,
+      a.brand || "Your next chapter",
+      y,
+      76,
+      "#54162b",
+      `bold ${brandFont}`,
+    );
     y = lines(c, a.name || "Your name", y + 24, 48);
     y = lines(c, a.industry || "Creative discovery", y + 20, 42);
     y = lines(c, "YOUR VISION", y + 45, 30, "#9b743e");
     lines(c, a.stage || "Open to possibilities", y + 20, 42);
-    lines(c, "A story worth seeing.", 950, 38, "#9b743e");
+    lines(c, "A story worth seeing.", 1010, 38, "#856034", "italic Georgia");
   } else {
     const rows = [
       ["STYLE", a.direction || "Open to SALRAZA’s direction"],
@@ -76,16 +96,40 @@ function pageTexture(
       ],
     ];
     for (const [label, value] of rows) {
-      y = lines(c, label, y, 30, "#9b743e");
-      y = lines(c, value, y + 6, 42) + 18;
+      y = lines(c, label, y, 26, "#856034", "Arial");
+      y =
+        lines(
+          c,
+          value,
+          y + 6,
+          44,
+          "#54162b",
+          label === "STYLE" ? "bold Georgia" : "Georgia",
+        ) + 14;
     }
-    const palette = a.paletteHexes || [];
+    // Legacy drafts may contain color names without refined HEX values.
+    const palette = a.colors.map(
+      (name, i) =>
+        a.paletteHexes?.[i] ||
+        COLORS.find((color) => color.name === name)?.hex ||
+        "#6c1830",
+    );
+    const paletteY = Math.min(Math.max(y + 15, 740), 790);
+    lines(c, "YOUR COLOR STORY", paletteY, 26, "#856034", "Arial");
+    const count = Math.min(palette.length, 8);
     palette.slice(0, 8).forEach((hex, i) => {
+      const columns = Math.min(count, 4);
+      const x = 450 - ((columns - 1) * 150 + 100) / 2 + (i % 4) * 150;
+      const top = paletteY + 20 + Math.floor(i / 4) * 134;
       c.fillStyle = hex;
-      c.beginPath();
-      c.arc(450 - (palette.length - 1) * 22 + i * 44, 1000, 23, 0, Math.PI * 2);
-      c.fill();
+      c.fillRect(x, top, 100, 100);
+      c.strokeStyle = "#85603455";
+      c.strokeRect(x, top, 100, 100);
+      c.fillStyle = "#54162b";
+      c.font = "22px Arial";
+      c.fillText(hex.toUpperCase(), x + 50, top + 126);
     });
+    if (!count) lines(c, "Open to exploration", paletteY + 65, 38);
   }
   const t = new THREE.CanvasTexture(canvas);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -228,15 +272,21 @@ function Book({
   const group = useRef<THREE.Group>(null);
   const viewport = useThree((state) => state.viewport);
   const invalidate = useThree((state) => state.invalidate);
-  const scale = Math.min(1.7, viewport.width / 2.55);
+  // Fit the nearest edge during the entire opening arc, not only the flat spread.
+  const scale = Math.min(
+    1.65,
+    viewport.width / 2.65,
+    (0.9 * viewport.height) / (H + (viewport.height * W) / 8),
+  );
   const [textures, setTextures] = useState<THREE.Texture[]>([]);
   useEffect(() => {
     let active = true;
     let result: THREE.Texture[] = [];
     Promise.all(
-      ["/brand-lab/passport-cover.webp", "/brand-lab/passport-page.webp"].map(
-        (src) => new THREE.TextureLoader().loadAsync(src),
-      ),
+      [
+        "/brand-lab/passport-cover.webp",
+        "/brand-lab/passport-page-v2.webp",
+      ].map((src) => new THREE.TextureLoader().loadAsync(src)),
     ).then(([cover, paper]) => {
       cover.colorSpace = paper.colorSpace = THREE.SRGBColorSpace;
       const image = paper.image as HTMLImageElement;
@@ -345,7 +395,7 @@ export function Passport3D({ answers }: { answers: BrandLabAnswers }) {
             shadows
             frameloop="demand"
             dpr={[1, 1.5]}
-            camera={{ position: [0, 0.12, 4.4], fov: 38 }}
+            camera={{ position: [0, 0.08, 8], fov: 28 }}
             gl={{ antialias: true, alpha: true }}
             fallback={
               <p>Your device does not support 3D. Use the summary below.</p>

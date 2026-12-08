@@ -4,7 +4,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 const Passport = dynamic(
   () => import("./Passport3D").then((m) => m.Passport3D),
-  { ssr: false, loading: () => <p>Preparing your creative passport�</p> },
+  { ssr: false, loading: () => <p>Preparing your creative passport…</p> },
 );
 import { COLORS, INDUSTRIES, type BrandLabAnswers } from "@/lib/brand-lab";
 import "./journey.css";
@@ -796,7 +796,10 @@ export function StudioJourney(p: Props) {
                 <dd className="lab-passport-swatches">
                   {palette.length
                     ? palette.map((hex, i) => (
-                        <i key={i} style={{ background: hex }} title={hex} />
+                        <span className="lab-passport-color" key={i}>
+                          <i style={{ background: hex }} aria-hidden="true" />
+                          <span>{hex.toUpperCase()}</span>
+                        </span>
                       ))
                     : "Open to SALRAZA’s direction"}
                 </dd>
