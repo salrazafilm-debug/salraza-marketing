@@ -365,7 +365,7 @@ export function StudioJourney(p: Props) {
               </fieldset>
             </div>
             <button type="submit" className="lab-primary lab-intro-continue">
-              Continue <span>→</span>
+              Continue
             </button>
           </form>
         )}
@@ -412,22 +412,36 @@ export function StudioJourney(p: Props) {
                   className="lab-color-wheel"
                   aria-label="Choose your colors"
                 >
-                  {COLORS.map((c, i) => {
-                    const angle = (i * 45 * Math.PI) / 180;
-                    const next = ((i + 1) * 45 * Math.PI) / 180;
-                    return (
-                      <button
-                        key={c.name}
-                        aria-label={`Wheel: ${c.name}`}
-                        aria-pressed={a.colors.includes(c.name)}
-                        onClick={() => color(c.name)}
-                        style={{
-                          clipPath: `polygon(50% 50%, ${50 + 50 * Math.sin(angle)}% ${50 - 50 * Math.cos(angle)}%, ${50 + 70 * Math.sin(angle + Math.PI / 8)}% ${50 - 70 * Math.cos(angle + Math.PI / 8)}%, ${50 + 50 * Math.sin(next)}% ${50 - 50 * Math.cos(next)}%)`,
-                          background: c.hex,
-                        }}
-                      />
-                    );
-                  })}
+                  <svg
+                    viewBox="0 0 240 240"
+                    aria-label="Eight selectable colors"
+                  >
+                    {COLORS.map((c, i) => {
+                      const start = ((i * 45 - 90) * Math.PI) / 180;
+                      const end = (((i + 1) * 45 - 90) * Math.PI) / 180;
+                      const selected = a.colors.includes(c.name);
+                      return (
+                        <path
+                          key={c.name}
+                          d={`M120 120 L${120 + 112 * Math.cos(start)} ${120 + 112 * Math.sin(start)} A112 112 0 0 1 ${120 + 112 * Math.cos(end)} ${120 + 112 * Math.sin(end)} Z`}
+                          fill={c.hex}
+                          stroke={selected ? "#f5cd55" : "#401b24"}
+                          strokeWidth={selected ? 6 : 2}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`Wheel: ${c.name}`}
+                          aria-pressed={selected}
+                          onClick={() => color(c.name)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              color(c.name);
+                            }
+                          }}
+                        />
+                      );
+                    })}
+                  </svg>
                   <span aria-hidden>
                     YOUR
                     <br />
@@ -686,15 +700,34 @@ export function StudioJourney(p: Props) {
                 <h2>{projects[project].category}</h2>
                 <h3>{projects[project].title}</h3>
                 <p>{projects[project].text}</p>
-                <button
-                  className="lab-interest"
-                  aria-pressed={a.services.includes(projects[project].service)}
-                  onClick={() => interest(projects[project].service)}
-                >
-                  {a.services.includes(projects[project].service)
-                    ? "✓ Added to your passport"
-                    : `Interested in ${projects[project].category.toLowerCase()}?`}
-                </button>
+                <fieldset className="lab-service-decision">
+                  <legend>
+                    Interested in {projects[project].service.toLowerCase()}?
+                  </legend>
+                  {[true, false].map((yes) => (
+                    <button
+                      key={String(yes)}
+                      aria-pressed={
+                        a.serviceResponses?.[projects[project].service] === yes
+                      }
+                      onClick={() => {
+                        const service = projects[project].service;
+                        p.update("serviceResponses", {
+                          ...a.serviceResponses,
+                          [service]: yes,
+                        });
+                        p.update(
+                          "services",
+                          yes
+                            ? [...new Set([...a.services, service])]
+                            : a.services.filter((s) => s !== service),
+                        );
+                      }}
+                    >
+                      {yes ? "Yes" : "No"}
+                    </button>
+                  ))}
+                </fieldset>
                 <div className="lab-project-arrows">
                   <button
                     aria-label="Previous project"
@@ -704,14 +737,14 @@ export function StudioJourney(p: Props) {
                       )
                     }
                   >
-                    ←
+                    Previous
                   </button>
                   <span>0{project + 1} / 04</span>
                   <button
                     aria-label="Next project"
                     onClick={() => setProject((project + 1) % projects.length)}
                   >
-                    →
+                    Next
                   </button>
                 </div>
               </div>
@@ -758,7 +791,7 @@ export function StudioJourney(p: Props) {
                   PASSPORT
                 </strong>
                 <small>{a.brand || "Your next chapter"}</small>
-                <em>{open ? "Tap to close" : "Open your next chapter →"}</em>
+                <em>{open ? "Tap to close" : "Open your next chapter"}</em>
               </button>
               <div
                 className="lab-passport-spread"
@@ -781,7 +814,7 @@ export function StudioJourney(p: Props) {
                         className="lab-edit-value"
                         onClick={() => edit(1)}
                       >
-                        {a.direction || "Open to SALRAZA’s direction"} ↗
+                        {a.direction || "Open to SALRAZA’s direction"}
                       </button>
                     </dd>
                     <dt>
@@ -789,7 +822,7 @@ export function StudioJourney(p: Props) {
                         className="lab-edit-value"
                         onClick={() => edit(1)}
                       >
-                        Colors ↗
+                        Colors
                       </button>
                     </dt>
                     <dd className="lab-passport-swatches">
@@ -809,7 +842,7 @@ export function StudioJourney(p: Props) {
                         className="lab-edit-value"
                         onClick={() => edit(1)}
                       >
-                        {a.typography || "Open to SALRAZA’s direction"} ↗
+                        {a.typography || "Open to SALRAZA’s direction"}
                       </button>
                     </dd>
                     <dt>Feel</dt>
@@ -820,7 +853,7 @@ export function StudioJourney(p: Props) {
                         className="lab-edit-value"
                         onClick={() => edit(0)}
                       >
-                        {a.stage || "Explore"} ↗
+                        {a.stage || "Explore"}
                       </button>
                     </dd>
                     <dt>
@@ -828,7 +861,7 @@ export function StudioJourney(p: Props) {
                         className="lab-edit-value"
                         onClick={() => edit(3)}
                       >
-                        Interested in ↗
+                        Interested in
                       </button>
                     </dt>
                     <dd>
@@ -871,7 +904,7 @@ export function StudioJourney(p: Props) {
                   ? "Sending your passport…"
                   : p.sent
                     ? "Passport received"
-                    : "Send my passport →"}
+                    : "Send my passport"}
               </button>
               {!p.available && (
                 <p className="lab-fine">
@@ -899,7 +932,7 @@ export function StudioJourney(p: Props) {
       </main>
       <footer className="lab-footer">
         <button disabled={section === 0} onClick={() => go(section - 1)}>
-          ← Back
+          Back
         </button>
         <small>
           Your answers save as you go.
@@ -913,7 +946,6 @@ export function StudioJourney(p: Props) {
               : section === 2
                 ? "Continue / skip"
                 : "Continue"}{" "}
-            →
           </button>
         )}
         <span className="lab-footer-sign">Your vision. Our craft.</span>

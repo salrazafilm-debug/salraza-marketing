@@ -1396,3 +1396,258 @@
     transition: none;
   }
 }
+/* Burgundy studio surfaces, with cream reserved for the passport and samples. */
+.lab {
+  --cream: #f0e3d4;
+  --paper: #31141d;
+  --ink: #f0e3d4;
+  --muted: #c9aaa1;
+  --line: #74424b;
+  background:
+    radial-gradient(ellipse at 90% 8%, #7b293b77, transparent 60%),
+    linear-gradient(135deg, #421923, #1e0c13 80%);
+  color: var(--cream);
+}
+.lab-progress {
+  background: #2c1019;
+  color: var(--cream);
+  border-color: #71424b;
+}
+.lab-track {
+  background: #62333e;
+}
+.lab-track > span {
+  background: var(--gold);
+}
+.lab-progress nav button {
+  color: #bfa19b;
+}
+.lab-progress nav [aria-current] {
+  color: var(--gold);
+}
+.lab-progress nav [aria-current] i {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #260e16;
+}
+.lab:not(.lab-section-0)::before {
+  opacity: 0.05;
+  mix-blend-mode: soft-light;
+}
+.lab-heading h1,
+.lab h2 {
+  color: var(--cream);
+}
+.lab-primary {
+  background: var(--gold);
+  color: #210d14 !important;
+}
+.lab-primary:hover {
+  background: #f8d77e;
+}
+.lab-drop,
+.lab-font-options button {
+  background: #ffffff05;
+}
+.lab-font-options [aria-pressed="true"] {
+  border-color: var(--gold);
+  box-shadow: inset 0 -2px var(--gold);
+}
+.lab-shades input {
+  background: transparent;
+}
+.lab-feelings button {
+  background: #4e2330;
+}
+.lab-feelings button[aria-pressed="true"] {
+  background: var(--gold);
+  color: #260e16;
+}
+.lab-interest[aria-pressed="true"] {
+  background: var(--gold);
+  color: #260e16;
+}
+.lab-work-tabs [aria-pressed="true"] {
+  color: var(--gold);
+  box-shadow: 0 2px var(--gold);
+}
+.lab-note textarea,
+.lab-link input,
+.lab-contact input {
+  background: #ffffff06;
+  color: var(--cream);
+}
+.lab-note textarea::placeholder,
+.lab-link input::placeholder,
+.lab-contact input::placeholder {
+  color: #b8958e;
+}
+.lab-link button {
+  background: var(--gold);
+  color: #260e16;
+}
+.lab-project-art {
+  background: #2a1018;
+}
+.lab-project-copy h3 {
+  color: #ecd0b9;
+}
+.lab-color-wheel {
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+}
+.lab-color-wheel svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lab-color-wheel svg path {
+  cursor: pointer;
+  transition: filter 0.2s;
+  transform-origin: center;
+}
+.lab-color-wheel svg path:hover {
+  filter: brightness(1.2);
+}
+.lab-color-wheel svg path:focus-visible {
+  outline: none;
+  stroke: #fff0b7;
+  stroke-width: 7;
+}
+.lab-color-wheel > span {
+  background: #2c111b;
+  color: var(--cream);
+  box-shadow: 0 0 0 3px #8a5764;
+  inset: 34%;
+}
+.lab-service-decision {
+  border: 0;
+  padding: 0;
+  margin: 1.5rem 0;
+}
+.lab-service-decision legend {
+  font-size: 1rem;
+  margin-bottom: 0.8rem;
+}
+.lab-service-decision button {
+  background: #ffffff06;
+  border: 1px solid #a8797b;
+  min-width: 90px;
+  min-height: 46px;
+  padding: 0.7rem 1.4rem;
+  margin-right: 0.6rem;
+}
+.lab-service-decision button[aria-pressed="true"] {
+  background: var(--gold);
+  color: #260e16;
+  border-color: var(--gold);
+}
+/* The passport retains a warm paper interior, with engraved details. */
+.lab-passport-spread {
+  background: #f0e5d1;
+  border-color: #722638;
+  color: #571b29;
+  box-shadow: 0 20px 60px #0005;
+}
+.lab-passport-spread section {
+  position: relative;
+  background:
+    repeating-linear-gradient(35deg, #d6b78005 0 1px, transparent 2px 5px),
+    radial-gradient(ellipse at 100% 50%, #a78a541a, transparent 70%);
+  margin: 8px;
+  border: 1px solid #bda47866;
+  outline: 1px solid #bda47844;
+  outline-offset: 4px;
+}
+.lab-passport-spread section:first-child {
+  border-right: 1px solid #bda47866;
+  box-shadow: inset -12px 0 22px #7d592214;
+}
+.lab-passport-spread section:first-child::after {
+  content: "SALRAZA";
+  display: block;
+  font-family: Georgia, serif;
+  letter-spacing: 0.18em;
+  font-size: 0.8rem;
+  color: #977444;
+  border-top: 1px solid #c1a477;
+  padding-top: 0.7rem;
+  max-width: 150px;
+  margin: 0.8rem auto 0;
+}
+.lab-passport-spread h2 {
+  color: #571b29;
+}
+.lab-passport-spread dt {
+  color: #8b695a;
+}
+.lab-passport-spread dd {
+  border-color: #cbb696;
+}
+.lab-passport-spread small {
+  color: #8b695a;
+}
+.lab-passport-spread .lab-edit-value {
+  color: #571b29;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+.lab-passport-spread .lab-edit-value:hover {
+  border-bottom-color: #571b29;
+}
+.lab-passport-spread section > span {
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+}
+.lab-passport-cover {
+  color: #dfbd7c !important;
+}
+.lab-passport-tools button {
+  color: var(--cream);
+}
+.lab-uploads figure {
+  background: #f0e5d1;
+  color: #571b29;
+}
+.lab-uploads input,
+.lab-uploads button {
+  color: #571b29;
+}
+.lab-notice {
+  background: #bd923026;
+}
+.lab-style-option.style-0,
+.lab-style-option.style-3 {
+  --ink: #25232a;
+}
+.lab-project-arrows button {
+  min-height: 44px;
+}
+.lab-project-copy h2 {
+  color: var(--gold);
+}
+@media (max-width: 600px) {
+  .lab-passport-spread section {
+    margin: 8px;
+  }
+  .lab-passport-spread section:first-child {
+    border-bottom-color: #bda47866;
+  }
+  .lab-service-decision button {
+    min-width: 100px;
+  }
+  .lab-color-wheel {
+    width: 220px;
+  }
+  .lab-passport-spread dl {
+    font-size: 0.8rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-color-wheel svg path {
+    transition: none;
+  }
+}

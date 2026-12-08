@@ -152,6 +152,7 @@ export type BrandLabAnswers = {
   goals: string;
   ideas: string;
   services: string[];
+  serviceResponses: Record<string, boolean>;
   email: string;
   social: string;
   idealCustomer: string;
@@ -183,6 +184,7 @@ export const EMPTY_ANSWERS: BrandLabAnswers = {
   goals: "",
   ideas: "",
   services: [],
+  serviceResponses: {},
   email: "",
   social: "",
   idealCustomer: "",

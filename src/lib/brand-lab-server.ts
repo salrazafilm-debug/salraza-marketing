@@ -89,13 +89,27 @@ export function validateAnswers(raw: unknown): BrandLabAnswers | null {
     stage: limited(source.stage, 120),
     personality: limited(source.personality, 500),
     colors: list(source.colors, 8, 30),
-    paletteHexes: list(source.paletteHexes, 8, 7).filter(hex => /^#[0-9a-f]{6}$/i.test(hex)),
+    paletteHexes: list(source.paletteHexes, 8, 7).filter((hex) =>
+      /^#[0-9a-f]{6}$/i.test(hex),
+    ),
     symbols: limited(source.symbols, 500),
     direction: limited(source.direction, 100),
     typography: limited(source.typography, 100),
     goals: limited(source.goals, 1500),
     ideas: limited(source.ideas, 1500),
     services: list(source.services, 6, 100),
+    serviceResponses: Object.fromEntries(
+      Object.entries(
+        source.serviceResponses && typeof source.serviceResponses === "object"
+          ? source.serviceResponses
+          : {},
+      ).filter(
+        ([key, value]) =>
+          ["Brand identity", "Social media", "Photography", "Website"].includes(
+            key,
+          ) && typeof value === "boolean",
+      ),
+    ),
     email: limited(source.email, 254).toLowerCase(),
     social: limited(source.social, 300),
     idealCustomer: limited(source.idealCustomer, 1000),
@@ -154,7 +168,8 @@ export function escapeHtml(value: string) {
 export async function sendLabMail(to: string, subject: string, html: string) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return false;
-  const configuredFrom = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
+  const configuredFrom =
+    process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
   const fromAddress = configuredFrom.match(/<([^>]+)>/)?.[1] || configuredFrom;
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
