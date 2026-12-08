@@ -170,9 +170,31 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("Brand Lab submission failed", error);
-    return NextResponse.json(
-      { error: "Could not save your passport" },
-      { status: 503 },
-    );
+    if (tickets.length) return NextResponse.json({ error: "Image uploads are temporarily unavailable. Remove the images and try again." }, { status: 503 });
+    const fields: [string, string][] = [
+      ["Name", answers.name], ["Brand", answers.brand], ["Email", answers.email],
+      ["Industry", answers.industry], ["From", answers.origin], ["Based", answers.based],
+      ["Next move", answers.stage], ["Style", answers.direction],
+      ["Typography", answers.typography], ["Colors", answers.colors.join(", ")],
+      ["Palette", answers.paletteHexes.join(", ")],
+      ["Services", answers.services.join(", ")],
+      ["Service choices", JSON.stringify(answers.serviceResponses)],
+      ["Story", answers.story], ["Inspiration", answers.inspiration],
+      ["Goals", answers.goals], ["Ideas", answers.ideas],
+      ["Ideal customer", answers.idealCustomer], ["What makes them different", answers.difference],
+      ["Notes", answers.notes], ["Links", answers.links.join(", ")],
+      ["Social", answers.social],
+      ...Object.entries(custom).map(([key, value]): [string, string] => [key, value]),
+    ];
+    const html = `<div style="font:16px/1.5 Arial,sans-serif;max-width:640px"><h1>New SALRAZA Brand Lab inquiry</h1>${fields.filter(([,value]) => value).map(([key,value]) => `<p><strong>${escapeHtml(key)}:</strong> ${escapeHtml(value).replace(/\n/g, "<br>")}</p>`).join("")}</div>`;
+    try {
+      const notified = await sendLabMail(process.env.QUOTE_TO_EMAIL || "salraza.film@gmail.com", `Brand Lab inquiry: ${answers.brand}`, html);
+      if (!notified) throw new Error("Studio email was rejected");
+      const emailSent = await sendLabMail(answers.email, "SALRAZA received your Brand Lab inquiry", `<div style="font:16px/1.5 Arial,sans-serif"><h1>SALRAZA</h1><p>Thank you, ${escapeHtml(answers.name)}. We received your Brand Lab inquiry and will be in touch.</p></div>`).catch(() => false);
+      return NextResponse.json({ ok: true, emailSent, notified: true, privateLink: "" });
+    } catch (mailError) {
+      console.error("Brand Lab email delivery failed", mailError);
+      return NextResponse.json({ error: "Could not send your inquiry. Please try again." }, { status: 503 });
+    }
   }
 }

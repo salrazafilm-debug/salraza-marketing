@@ -4,9 +4,7 @@ export async function GET() {
   return NextResponse.json(
     {
       submissionsAvailable: Boolean(
-        process.env.SUPABASE_URL &&
-          process.env.SUPABASE_SECRET_KEY &&
-          process.env.SESSION_SECRET,
+        process.env.RESEND_API_KEY,
       ),
     },
     { headers: { "Cache-Control": "no-store" } },
