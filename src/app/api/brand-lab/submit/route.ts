@@ -1,16 +1,12 @@
 import { NextResponse } from "next/server";
 import {
-  BRAND_LAB_BUCKET,
-  MAX_FILES,
   escapeHtml,
   hashToken,
   labDb,
   newToken,
   sendLabMail,
-  validImage,
   validInvitation,
   validateAnswers,
-  verifyUploadTicket,
 } from "@/lib/brand-lab-server";
 
 export async function POST(request: Request) {
@@ -46,14 +42,8 @@ export async function POST(request: Request) {
       { error: "Name, brand, industry and valid email are required" },
       { status: 400 },
     );
-  const tickets = form
-    .getAll("tickets")
-    .map((item) => verifyUploadTicket(String(item)));
-  if (tickets.length > MAX_FILES || tickets.some((ticket) => !ticket))
-    return NextResponse.json(
-      { error: "Invalid upload ticket" },
-      { status: 400 },
-    );
+  if (form.has("tickets"))
+    return NextResponse.json({ error: "Image uploads are no longer supported" }, { status: 400 });
 
   try {
     const db = labDb();
@@ -106,46 +96,6 @@ export async function POST(request: Request) {
     if (submitError || !submission)
       throw submitError || new Error("Submission missing");
 
-    const captions = form.getAll("captions").map(String);
-    const storedPaths: string[] = [];
-    try {
-      for (let index = 0; index < tickets.length; index++) {
-        const ticket = tickets[index]!;
-        const { data: blob, error: downloadError } = await db.storage
-          .from(BRAND_LAB_BUCKET)
-          .download(ticket.path);
-        if (
-          downloadError ||
-          !blob ||
-          blob.size !== ticket.size ||
-          !(await validImage(new Blob([blob], { type: ticket.type })))
-        )
-          throw downloadError || new Error("Invalid uploaded image");
-        const path = `${submission.id}/${ticket.path.split("/")[1]}`;
-        const { error: moveError } = await db.storage
-          .from(BRAND_LAB_BUCKET)
-          .move(ticket.path, path);
-        if (moveError) throw moveError;
-        storedPaths.push(path);
-        const { error: metadataError } = await db
-          .from("brand_lab_uploads")
-          .insert({
-            submission_id: submission.id,
-            storage_path: path,
-            original_name: ticket.name,
-            mime_type: ticket.type,
-            caption: (captions[index] || "").slice(0, 500),
-            sort_order: index,
-          });
-        if (metadataError) throw metadataError;
-      }
-    } catch (error) {
-      if (storedPaths.length)
-        await db.storage.from(BRAND_LAB_BUCKET).remove(storedPaths);
-      await db.from("brand_lab_submissions").delete().eq("id", submission.id);
-      throw error;
-    }
-
     const safeName = escapeHtml(answers.name);
     const privateLink = `${new URL(request.url).origin}/brand-lab/passport/${submission.id}?token=${accessToken}`;
     const mailHeader = `<div style="background:#140d0e;color:#f5efe4;padding:32px;font-family:Arial,sans-serif;max-width:600px"><h1 style="color:#f5cd55">SALRAZA</h1>`;
@@ -170,7 +120,6 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("Brand Lab submission failed", error);
-    if (tickets.length) return NextResponse.json({ error: "Image uploads are temporarily unavailable. Remove the images and try again." }, { status: 503 });
     const fields: [string, string][] = [
       ["Name", answers.name], ["Brand", answers.brand], ["Email", answers.email],
       ["Industry", answers.industry], ["From", answers.origin], ["Based", answers.based],

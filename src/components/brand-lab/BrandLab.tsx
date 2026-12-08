@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   COLORS,
@@ -30,7 +30,6 @@ type Chapter =
   | "future"
   | "passport"
   | "sent";
-type Upload = { file: File; preview: string; caption: string };
 const CHAPTERS: Chapter[] = [
   "welcome",
   "story",
@@ -226,7 +225,6 @@ export function BrandLab() {
   const [revealStep, setRevealStep] = useState(-1);
   const [deep, setDeep] = useState(false);
   const [answers, setAnswers] = useState<BrandLabAnswers>(EMPTY_ANSWERS);
-  const [uploads, setUploads] = useState<Upload[]>([]);
   const [linkInput, setLinkInput] = useState("");
   const [inviteCode, setInviteCode] = useState("");
   const [welcome, setWelcome] = useState("");
@@ -245,7 +243,6 @@ export function BrandLab() {
   const [emailSent, setEmailSent] = useState(false);
   const [website, setWebsite] = useState("");
   const [error, setError] = useState("");
-  const fileInput = useRef<HTMLInputElement>(null);
   const c = COPY[locale];
   const tr = (en: string, es: string) => (locale === "es" ? es : en);
   const index = CHAPTERS.indexOf(chapter);
@@ -267,7 +264,6 @@ export function BrandLab() {
       ? library
       : DIRECTIONS;
   const previewImage =
-    uploads[0]?.preview ||
     visuals.find((item) => item.name === answers.direction)?.image ||
     visuals[0].image;
   const industryValue = answers.industry.toLowerCase();
@@ -418,37 +414,6 @@ export function BrandLab() {
     setChapter(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  function addFiles(list: FileList | null) {
-    if (!list) return;
-    const valid = [...list]
-      .filter(
-        (file) =>
-          ["image/jpeg", "image/png", "image/webp", "image/heic"].includes(
-            file.type,
-          ) && file.size <= 8_000_000,
-      )
-      .slice(0, Math.max(0, 6 - uploads.length));
-    if (valid.length !== list.length)
-      setError(
-        locale === "es"
-          ? "Usa hasta 6 imágenes JPG, PNG, WebP o HEIC de 8 MB o menos."
-          : "Use up to 6 JPG, PNG, WebP or HEIC images, each 8 MB or smaller.",
-      );
-    setUploads((current) => [
-      ...current,
-      ...valid.map((file) => ({
-        file,
-        preview: URL.createObjectURL(file),
-        caption: "",
-      })),
-    ]);
-  }
-  function removeUpload(index: number) {
-    URL.revokeObjectURL(uploads[index].preview);
-    setUploads((current) =>
-      current.filter((_, position) => position !== index),
-    );
-  }
   function downloadPassport() {
     const content = `SALRAZA — Creative Passport\n\n${Object.entries(answers)
       .map(
@@ -486,30 +451,6 @@ export function BrandLab() {
       form.set("customAnswers", JSON.stringify(customAnswers));
       form.set("inviteCode", inviteCode);
       form.set("website", website);
-      for (const upload of uploads) {
-        const prepared = await fetch("/api/brand-lab/upload", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: upload.file.name,
-            type: upload.file.type,
-            size: upload.file.size,
-          }),
-        });
-        if (!prepared.ok) throw new Error("Could not prepare upload");
-        const { signedUrl, ticket } = await prepared.json();
-        const body = new FormData();
-        body.append("cacheControl", "3600");
-        body.append("", upload.file);
-        const uploaded = await fetch(signedUrl, {
-          method: "PUT",
-          headers: { "x-upsert": "false" },
-          body,
-        });
-        if (!uploaded.ok) throw new Error("Could not upload image");
-        form.append("tickets", ticket);
-        form.append("captions", upload.caption);
-      }
       const response = await fetch("/api/brand-lab/submit", {
         method: "POST",
         body: form,
@@ -527,5 +468,5 @@ export function BrandLab() {
     }
   }
 
-  return <StudioJourney answers={answers} update={update} uploads={uploads} addFiles={addFiles} removeUpload={removeUpload} caption={(index,value)=>setUploads(current=>current.map((item,i)=>i===index?{...item,caption:value}:item))} download={downloadPassport} submit={submit} available={submissionsAvailable} submitting={submitting} sent={chapter==="sent"} error={error} privateLink={privateLink}/>;
+  return <StudioJourney answers={answers} update={update} download={downloadPassport} submit={submit} available={submissionsAvailable} submitting={submitting} sent={chapter==="sent"} error={error} privateLink={privateLink}/>;
 }
