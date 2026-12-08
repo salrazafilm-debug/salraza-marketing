@@ -9,6 +9,7 @@ import {
   type BrandLabAnswers,
 } from "@/lib/brand-lab";
 import "./studio-journey.css";
+import { FutureStudio } from "./FutureStudio";
 
 type Props = {
   answers: BrandLabAnswers;
@@ -76,205 +77,6 @@ const IMAGES = [
 const photo = (index: number) =>
   `/portfolio/${IMAGES[index % IMAGES.length]}.jpg`;
 
-function MiniSite({
-  a,
-  image,
-  mobile = false,
-}: {
-  a: BrandLabAnswers;
-  image: string;
-  mobile?: boolean;
-}) {
-  const minimal = ["Minimal", "Clean", "Luxury"].includes(a.direction);
-  const headline = a.industry.toLowerCase().includes("tattoo")
-    ? "Art that stays with you."
-    : a.industry.toLowerCase().includes("contract")
-      ? "Built with purpose."
-      : a.industry.toLowerCase().includes("sport")
-        ? "Made for the next level."
-        : "A world of your own.";
-  return (
-    <div
-      className={`sj-site ${minimal ? "is-minimal" : ""} ${mobile ? "is-mobile" : ""}`}
-    >
-      <nav>
-        <b>{a.brand || "YOUR BRAND"}</b>
-        <span>About &nbsp; Work &nbsp; Contact</span>
-      </nav>
-      <div className="sj-site-hero">
-        <img src={image} alt="" />
-        <div>
-          <small>{a.industry || "Independent spirit"}</small>
-          <h3>{headline}</h3>
-          <span className="sj-site-cta">Explore our world</span>
-        </div>
-      </div>
-      <footer>
-        {a.based || "A story worth seeing"}
-        <span>{a.brand || "Your brand"}</span>
-      </footer>
-    </div>
-  );
-}
-
-function FutureStudio({ a, image }: { a: BrandLabAnswers; image: string }) {
-  const [focus, setFocus] = useState<string | null>(null);
-  const [social, setSocial] = useState(false);
-  const name = a.brand || "YOUR BRAND";
-  return (
-    <>
-      <div className="sj-studio">
-        <div className="sj-studio-light" />
-        <div className="sj-desk" />
-        <button
-          className="sj-monitor sj-object"
-          onClick={() => setFocus("Website")}
-          aria-label="Enlarge desktop website"
-        >
-          <div className="sj-device-screen">
-            <MiniSite a={a} image={image} />
-          </div>
-          <span className="sj-monitor-stand" />
-        </button>
-        <button
-          className="sj-laptop sj-object"
-          onClick={() => setFocus("Website")}
-          aria-label="Enlarge laptop website"
-        >
-          <div className="sj-device-screen">
-            <MiniSite a={a} image={image} />
-          </div>
-          <span className="sj-keyboard" />
-        </button>
-        <button
-          className="sj-phone sj-object"
-          onClick={() => setFocus("Phone")}
-          aria-label="Explore mobile preview"
-        >
-          <div className="sj-device-screen">
-            {social ? (
-              <div className="sj-social">
-                <b>{name}</b>
-                <img src={image} alt="" />
-                <strong>{name}</strong>
-                <small>Your story, in focus.</small>
-              </div>
-            ) : (
-              <MiniSite a={a} image={image} mobile />
-            )}
-          </div>
-        </button>
-        <button
-          className="sj-tablet sj-object"
-          onClick={() => setFocus("Identity")}
-          aria-label="Enlarge brand identity board"
-        >
-          <div className="sj-device-screen">
-            <small>Brand identity / 01</small>
-            <h3>{name}</h3>
-            <div className="sj-board-palette">
-              {COLORS.filter((c) => a.colors.includes(c.name)).map((c) => (
-                <i key={c.name} style={{ background: c.hex }} />
-              ))}
-            </div>
-            <span>Aa / {a.typography}</span>
-            <p>{a.direction || "Your direction"}</p>
-          </div>
-        </button>
-        <button
-          className="sj-cap sj-object"
-          onClick={() => setFocus("Hat")}
-          aria-label="Explore branded hat"
-        >
-          <img src="/brand-lab/cap.webp" alt="" />
-          <span>{name}</span>
-        </button>
-        <button
-          className="sj-shirt sj-object"
-          onClick={() => setFocus("Clothing")}
-          aria-label="Explore branded shirt"
-        >
-          <img src="/brand-lab/shirt.webp" alt="" />
-          <span>{name}</span>
-        </button>
-        <button
-          className="sj-cards sj-object"
-          onClick={() => setFocus("Print")}
-          aria-label="Explore business cards"
-        >
-          <span className="sj-card-back" />
-          <span className="sj-card-front">
-            <b>{name}</b>
-            <small>
-              {a.name || "Your name"}
-              <br />
-              {a.industry || "Creative spirit"}
-            </small>
-          </span>
-        </button>
-        <div className="sj-studio-note">Your vision. In every detail.</div>
-      </div>
-      <div className="sj-studio-controls">
-        <button onClick={() => setSocial(!social)}>
-          {social ? "Phone: social profile" : "Phone: website"}
-        </button>
-        <span>Select an object to explore</span>
-      </div>
-      {focus && (
-        <div
-          className="sj-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${focus} preview`}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setFocus(null);
-            if (e.key === "Tab") e.preventDefault();
-          }}
-        >
-          <button
-            className="sj-modal-close"
-            autoFocus
-            onClick={() => setFocus(null)}
-          >
-            Close preview ×
-          </button>
-          <div className="sj-modal-content">
-            {focus === "Hat" || focus === "Clothing" ? (
-              <div className="sj-merch-detail">
-                <img
-                  src={
-                    focus === "Hat"
-                      ? "/brand-lab/cap.webp"
-                      : "/brand-lab/shirt.webp"
-                  }
-                  alt="Blank merchandise with your exploratory wordmark"
-                />
-                <strong>{name}</strong>
-              </div>
-            ) : focus === "Website" || focus === "Phone" ? (
-              <MiniSite a={a} image={image} mobile={focus === "Phone"} />
-            ) : (
-              <>
-                <p className="sj-hand">{focus} / A creative exploration</p>
-                <h2>{name}</h2>
-                <div className="sj-large-wordmark">{name}</div>
-                <p>
-                  {a.typography} typography / {a.direction || "Open direction"}
-                </p>
-                <div className="sj-board-palette">
-                  {COLORS.filter((c) => a.colors.includes(c.name)).map((c) => (
-                    <i key={c.name} style={{ background: c.hex }} />
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-    </>
-  );
-}
-
 export function StudioJourney(p: Props) {
   const [step, setStep] = useState(-1);
   const [ready, setReady] = useState(false);
@@ -315,8 +117,6 @@ export function StudioJourney(p: Props) {
   const current = STEPS[step];
   const chapter =
     step < 7 ? 0 : step < 9 ? 1 : step < 12 ? 2 : step === 12 ? 3 : 4;
-  const image =
-    p.uploads[0]?.preview || photo(Math.max(0, STYLES.indexOf(a.direction)));
   const palette = a.colors.map(
     (name) =>
       shades[name] || COLORS.find((c) => c.name === name)?.hex || "#401b24",
@@ -764,7 +564,7 @@ export function StudioJourney(p: Props) {
                 <p className="sj-stage-intro">
                   Your choices, brought to life. Select an object to explore.
                 </p>
-                <FutureStudio a={a} image={image} />
+                <FutureStudio answers={a} image={p.uploads[0]?.preview} />
                 <div className="sj-live-controls">
                   <label>
                     Brand name
@@ -801,6 +601,20 @@ export function StudioJourney(p: Props) {
                         <option key={t}>{t}</option>
                       ))}
                     </select>
+                  </label>
+                  <label>
+                    Primary color
+                    <input
+                      type="color"
+                      aria-label="Studio primary color"
+                      value={a.paletteHexes[0] || "#5a1c29"}
+                      onChange={(e) =>
+                        p.update("paletteHexes", [
+                          e.target.value,
+                          ...(a.paletteHexes.length ? a.paletteHexes.slice(1) : ["#d5a35b", "#e8d5b6"]),
+                        ])
+                      }
+                    />
                   </label>
                 </div>
                 <p className="sj-soft">
