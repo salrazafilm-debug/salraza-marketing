@@ -184,7 +184,7 @@ function pageTexture(
     content.width = 900;
     content.height = 1500;
     const choices = content.getContext("2d")!;
-    y = 30;
+    y = 55;
     const rows = [
       ["STYLE", a.direction || "Open to SALRAZA’s direction"],
       ["TYPOGRAPHY", a.typography || "Open to SALRAZA’s direction"],
@@ -195,13 +195,13 @@ function pageTexture(
       ],
     ];
     for (const [label, value] of rows) {
-      y = lines(choices, label, y, 26, "#856034", "Arial");
+      y = lines(choices, label, y, 32, "#856034", "Arial");
       y =
         label === "STYLE" || label === "TYPOGRAPHY"
-          ? expressiveChoice(choices, value, y + 32)
-          : lines(choices, value, y + 6, 44) + 14;
+          ? expressiveChoice(choices, value, y + 42)
+          : lines(choices, value, y + 10, 58) + 24;
     }
-    c.drawImage(content, 0, 0, 900, y, 0, 270, 900, Math.min(y, 430));
+    c.drawImage(content, 0, 0, 900, y, 0, 220, 900, Math.min(y, 620));
     // Legacy drafts may contain color names without refined HEX values.
     const palette = a.colors.map(
       (name, i) =>
@@ -209,13 +209,13 @@ function pageTexture(
         COLORS.find((color) => color.name === name)?.hex ||
         "#6c1830",
     );
-    const paletteY = 720;
-    lines(c, "YOUR COLOR STORY", paletteY, 26, "#856034", "Arial");
+    const paletteY = 790;
+    lines(c, "YOUR COLOR STORY", paletteY, 32, "#856034", "Arial");
     const count = Math.min(palette.length, 8);
     palette.slice(0, 8).forEach((hex, i) => {
       const columns = Math.min(count, 4);
       const x = 450 - ((columns - 1) * 150 + 100) / 2 + (i % 4) * 150;
-      const top = paletteY + 20 + Math.floor(i / 4) * 130;
+      const top = paletteY + 25 + Math.floor(i / 4) * 130;
       c.fillStyle = hex;
       c.fillRect(x, top, 100, 100);
       c.strokeStyle = "#85603455";
