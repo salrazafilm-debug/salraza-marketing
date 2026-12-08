@@ -8,6 +8,7 @@ const Passport = dynamic(
 );
 import { COLORS, INDUSTRIES, type BrandLabAnswers } from "@/lib/brand-lab";
 import "./journey.css";
+import { GoalIcon, PassportChoice } from "./GoalIcon";
 type Props = {
   answers: BrandLabAnswers;
   update: <K extends keyof BrandLabAnswers>(
@@ -363,7 +364,8 @@ export function StudioJourney(p: Props) {
                       aria-pressed={goals.includes(v)}
                       onClick={() => toggleGoal(v)}
                     >
-                      {v}
+                      <GoalIcon goal={v} />
+                      <span>{v}</span>
                     </button>
                   ))}
                 </div>
@@ -785,7 +787,9 @@ export function StudioJourney(p: Props) {
                 <dt>Style</dt>
                 <dd>
                   <button className="lab-edit-value" onClick={() => edit(1)}>
-                    {a.direction || "Open to SALRAZA’s direction"}
+                    <PassportChoice
+                      value={a.direction || "Open to SALRAZA’s direction"}
+                    />
                   </button>
                 </dd>
                 <dt>
@@ -806,7 +810,9 @@ export function StudioJourney(p: Props) {
                 <dt>Typography</dt>
                 <dd>
                   <button className="lab-edit-value" onClick={() => edit(1)}>
-                    {a.typography || "Open to SALRAZA’s direction"}
+                    <PassportChoice
+                      value={a.typography || "Open to SALRAZA’s direction"}
+                    />
                   </button>
                 </dd>
                 <dt>Feel</dt>

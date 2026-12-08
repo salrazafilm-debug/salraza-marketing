@@ -54,6 +54,52 @@ function lines(
   out.slice(0, 3).forEach((v, i) => ctx.fillText(v, 450, y + i * (size + 14)));
   return y + out.slice(0, 3).length * (size + 14);
 }
+function expressiveChoice(
+  c: CanvasRenderingContext2D,
+  value: string,
+  y: number,
+) {
+  for (const item of value.split(" + ")) {
+    c.save();
+    c.textAlign = "center";
+    if (item === "Luxury") {
+      const metal = c.createLinearGradient(0, y - 50, 0, y + 16);
+      metal.addColorStop(0, "#484b52");
+      metal.addColorStop(0.35, "#eeeeed");
+      metal.addColorStop(0.55, "#767b83");
+      metal.addColorStop(0.76, "#dddfe3");
+      metal.addColorStop(1, "#555961");
+      c.fillStyle = "#302a2b";
+      c.fillRect(170, y - 64, 560, 86);
+      c.font = "46px Georgia";
+      c.letterSpacing = "9px";
+      c.fillStyle = metal;
+      c.fillText("LUXURY", 450, y);
+    } else if (item === "Bold" || item === "Streetwear") {
+      c.fillStyle = "#611a30";
+      c.font = "900 62px Arial Black, Arial, sans-serif";
+      c.fillText(item.toUpperCase(), 450, y);
+      // A second fine stroke gives system sans fonts the same substantial weight.
+      c.strokeStyle = "#611a30";
+      c.lineWidth = 1.5;
+      c.strokeText(item.toUpperCase(), 450, y);
+    } else if (item === "Creative" || item === "Handwritten") {
+      c.fillStyle = "#8e4934";
+      c.font = "italic 54px cursive";
+      c.fillText(item, 450, y);
+    } else if (item === "Minimal" || item === "Futuristic") {
+      c.fillStyle = "#272426";
+      c.font = "32px Arial";
+      c.letterSpacing = "8px";
+      c.fillText(item.toUpperCase(), 450, y);
+    } else {
+      lines(c, item, y, 44);
+    }
+    c.restore();
+    y += 88;
+  }
+  return y;
+}
 function pageTexture(
   image: HTMLImageElement,
   a: BrandLabAnswers,
@@ -71,7 +117,9 @@ function pageTexture(
         ? "Arial"
         : a.typography === "Handwritten"
           ? "cursive"
-          : "Georgia";
+          : a.typography === "Bold" || a.typography === "Streetwear"
+            ? "Arial Black, Arial, sans-serif"
+            : "Georgia";
     y = lines(
       c,
       a.brand || "Your next chapter",
@@ -98,14 +146,9 @@ function pageTexture(
     for (const [label, value] of rows) {
       y = lines(c, label, y, 26, "#856034", "Arial");
       y =
-        lines(
-          c,
-          value,
-          y + 6,
-          44,
-          "#54162b",
-          label === "STYLE" ? "bold Georgia" : "Georgia",
-        ) + 14;
+        label === "STYLE" || label === "TYPOGRAPHY"
+          ? expressiveChoice(c, value, y + 18)
+          : lines(c, value, y + 6, 44) + 14;
     }
     // Legacy drafts may contain color names without refined HEX values.
     const palette = a.colors.map(
