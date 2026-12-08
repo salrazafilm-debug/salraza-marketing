@@ -57,33 +57,33 @@ function pageTexture(
   canvas.height = 1200;
   const c = canvas.getContext("2d")!;
   c.drawImage(image, 0, 0, 900, 1200);
-  let y = 405;
+  let y = 390;
   if (side === 0) {
-    y = lines(c, a.brand || "Your next chapter", y, 52);
-    y = lines(c, a.name || "Your name", y + 30, 32);
-    y = lines(c, a.industry || "Creative discovery", y + 15, 26);
-    y = lines(c, "YOUR VISION", y + 65, 20, "#9b743e");
-    lines(c, a.stage || "Open to possibilities", y + 25, 27);
-    lines(c, "A story worth seeing.", 870, 29, "#9b743e");
+    y = lines(c, a.brand || "Your next chapter", y, 72);
+    y = lines(c, a.name || "Your name", y + 24, 48);
+    y = lines(c, a.industry || "Creative discovery", y + 20, 42);
+    y = lines(c, "YOUR VISION", y + 45, 30, "#9b743e");
+    lines(c, a.stage || "Open to possibilities", y + 20, 42);
+    lines(c, "A story worth seeing.", 950, 38, "#9b743e");
   } else {
     const rows = [
       ["STYLE", a.direction || "Open to SALRAZA’s direction"],
       ["TYPOGRAPHY", a.typography || "Open to SALRAZA’s direction"],
-      ["NEXT MOVE", a.stage || "Explore"],
+
       [
         "CREATIVE INTERESTS",
         a.services.join(" + ") || "Let’s explore together",
       ],
     ];
     for (const [label, value] of rows) {
-      y = lines(c, label, y, 17, "#9b743e");
-      y = lines(c, value, y + 5, 26) + 22;
+      y = lines(c, label, y, 30, "#9b743e");
+      y = lines(c, value, y + 6, 42) + 18;
     }
     const palette = a.paletteHexes || [];
     palette.slice(0, 8).forEach((hex, i) => {
       c.fillStyle = hex;
       c.beginPath();
-      c.arc(450 - (palette.length - 1) * 22 + i * 44, 920, 15, 0, Math.PI * 2);
+      c.arc(450 - (palette.length - 1) * 22 + i * 44, 1000, 23, 0, Math.PI * 2);
       c.fill();
     });
   }
@@ -228,7 +228,7 @@ function Book({
   const group = useRef<THREE.Group>(null);
   const viewport = useThree((state) => state.viewport);
   const invalidate = useThree((state) => state.invalidate);
-  const scale = Math.min(1.35, viewport.width / 2.7);
+  const scale = Math.min(1.7, viewport.width / 2.55);
   const [textures, setTextures] = useState<THREE.Texture[]>([]);
   useEffect(() => {
     let active = true;
@@ -257,15 +257,13 @@ function Book({
   useFrame((_, dt) => {
     if (group.current) {
       if (
-        Math.abs(
-          group.current.position.x -
-            (turn === 0 ? -0.6 * scale : turn === 4 ? 0.6 * scale : 0),
-        ) > 0.0001
+        Math.abs(group.current.position.x - (turn === 0 ? -0.6 * scale : 0)) >
+        0.0001
       )
         invalidate();
       group.current.position.x = THREE.MathUtils.damp(
         group.current.position.x,
-        turn === 0 ? -0.6 * scale : turn === 4 ? 0.6 * scale : 0,
+        turn === 0 ? -0.6 * scale : 0,
         6,
         dt,
       );
@@ -274,16 +272,16 @@ function Book({
   return (
     <group ref={group} rotation={[-0.06, 0.04, 0]} scale={scale}>
       {textures.length > 0 &&
-        [0, 1, 2, 3].map((i) => (
+        [0, 1].map((i) => (
           <Leaf
             key={i}
             index={i}
-            turn={turn}
-            front={i === 0 || i === 3 ? textures[0] : textures[2]}
-            back={i === 3 ? textures[0] : textures[Math.min(3, i + 1)]}
-            cover={i === 0 || i === 3}
+            turn={i === 0 ? turn : 0}
+            front={i === 0 ? textures[0] : textures[2]}
+            back={i === 0 ? textures[1] : textures[0]}
+            cover={i === 0}
             reduced={reduced}
-            onFlip={() => setTurn(i < turn ? i : i + 1)}
+            onFlip={() => setTurn(turn === 0 ? 1 : 0)}
           />
         ))}
     </group>
@@ -360,17 +358,17 @@ export function Passport3D({ answers }: { answers: BrandLabAnswers }) {
               );
             }}
           >
-            <ambientLight intensity={1.5} />
+            <ambientLight intensity={1} />
             <directionalLight
               position={[-3, 4, 5]}
-              intensity={3.4}
+              intensity={2.2}
               castShadow
               shadow-mapSize={[1024, 1024]}
             />
             <directionalLight
               position={[3, -1, 3]}
               color="#ffd68c"
-              intensity={1.6}
+              intensity={0.9}
             />
             <Suspense fallback={null}>
               <Book a={answers} turn={turn} setTurn={flip} reduced={reduced} />
@@ -384,27 +382,14 @@ export function Passport3D({ answers }: { answers: BrandLabAnswers }) {
       </div>
       <div className="passport-controls">
         <button
-          onClick={() => flip(Math.max(0, turn - 1))}
-          disabled={turn === 0}
+          onClick={() => flip(turn === 0 ? 1 : 0)}
+          aria-expanded={turn === 1}
         >
-          Previous
+          {turn === 0 ? "Open passport" : "Close passport"}
         </button>
         <span aria-live="polite">
-          {turn === 0
-            ? "Closed cover"
-            : turn === 4
-              ? "Back cover"
-              : `Spread ${turn} of 3`}
+          {turn === 0 ? "Your creative passport" : "Your creative identity"}
         </span>
-        <button
-          onClick={() => flip(Math.min(4, turn + 1))}
-          disabled={turn === 4}
-        >
-          {turn === 0 ? "Open passport" : "Turn page"}
-        </button>
-        <button onClick={() => flip(0)} disabled={turn === 0}>
-          Close
-        </button>
       </div>
       <button
         className="passport-sound"
@@ -414,9 +399,8 @@ export function Passport3D({ answers }: { answers: BrandLabAnswers }) {
         Paper sound {sound ? "on" : "off"}
       </button>
       <p className="passport-hint">
-        Tap a page to turn it. Your summary is also readable below.
+        Tap the passport to open or close. Read your full-size summary below.
       </p>
     </section>
   );
 }
-

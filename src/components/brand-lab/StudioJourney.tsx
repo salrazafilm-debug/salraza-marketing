@@ -775,7 +775,7 @@ export function StudioJourney(p: Props) {
         {section === 4 && (
           <>
             <Passport answers={a} />
-            <details className="lab-readable-passport">
+            <details className="lab-readable-passport" open>
               <summary>Read or edit your passport summary</summary>
               <h2>{a.brand}</h2>
               <p>
