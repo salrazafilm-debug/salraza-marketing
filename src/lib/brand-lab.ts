@@ -145,6 +145,7 @@ export type BrandLabAnswers = {
   stage: string;
   personality: string;
   colors: string[];
+  paletteHexes: string[];
   symbols: string;
   direction: string;
   typography: string;
@@ -175,6 +176,7 @@ export const EMPTY_ANSWERS: BrandLabAnswers = {
   stage: "",
   personality: "",
   colors: [],
+  paletteHexes: [],
   symbols: "",
   direction: "",
   typography: "Bold",

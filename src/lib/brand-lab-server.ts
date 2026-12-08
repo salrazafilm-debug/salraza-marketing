@@ -89,6 +89,7 @@ export function validateAnswers(raw: unknown): BrandLabAnswers | null {
     stage: limited(source.stage, 120),
     personality: limited(source.personality, 500),
     colors: list(source.colors, 8, 30),
+    paletteHexes: list(source.paletteHexes, 8, 7).filter(hex => /^#[0-9a-f]{6}$/i.test(hex)),
     symbols: limited(source.symbols, 500),
     direction: limited(source.direction, 100),
     typography: limited(source.typography, 100),
