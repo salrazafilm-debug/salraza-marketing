@@ -811,19 +811,36 @@ export function StudioJourney(p: Props) {
               </label>
               <button
                 className="lab-primary"
-                disabled={!p.available || p.submitting || p.sent}
-                onClick={p.submit}
+                disabled={p.submitting || p.sent}
+                onClick={() => {
+                  if (p.available) {
+                    p.submit();
+                    return;
+                  }
+                  const body = [
+                    `Name: ${a.name || "Not provided"}`,
+                    `Brand: ${a.brand || "Not provided"}`,
+                    `Email: ${a.email || "Not provided"}`,
+                    `Industry: ${a.industry || "Not provided"}`,
+                    `From: ${a.origin || "Not provided"}`,
+                    `Goals: ${passportGoals(a.stage).join(", ") || "Exploring possibilities"}`,
+                    `Style: ${a.direction || "Open to SALRAZA’s direction"}`,
+                    `Typography: ${a.typography || "Open to SALRAZA’s direction"}`,
+                    `Colors: ${a.colors.join(", ") || "Open to exploration"}`,
+                    `Interested in: ${a.services.join(", ") || "Let’s explore together"}`,
+                  ].join("\n");
+                  window.location.href = `mailto:salraza.film@gmail.com?subject=${encodeURIComponent(`Brand Lab goals — ${a.brand || a.name || "New inquiry"}`)}&body=${encodeURIComponent(body)}`;
+                }}
               >
                 {p.submitting
                   ? "Sending your passport…"
                   : p.sent
                     ? "Passport received"
-                    : "Send my passport"}
+                    : p.available ? "Send my passport" : "Email my goals"}
               </button>
               {!p.available && (
                 <p className="lab-fine">
-                  Online submissions are currently unavailable. Download your
-                  passport to keep your choices.
+                  Opens your email app with your Brand Lab choices. You can review the message before sending.
                 </p>
               )}
               {p.sent && (
