@@ -106,10 +106,10 @@ function expressiveChoice(
   return y;
 }
 function goalLine(c: CanvasRenderingContext2D, goal: string, y: number) {
-  c.font = "40px Georgia";
+  c.font = "36px Georgia";
   const textWidth = Math.min(c.measureText(goal).width, 570);
-  const iconSize = 44,
-    gap = 18;
+  const iconSize = 34,
+    gap = 14;
   const left = 450 - (iconSize + gap + textWidth) / 2;
   const metrics = c.measureText(goal);
   const textMiddle =
@@ -127,7 +127,42 @@ function goalLine(c: CanvasRenderingContext2D, goal: string, y: number) {
   c.fillStyle = "#622535";
   c.textAlign = "left";
   c.fillText(goal, left + iconSize + gap, y, 570);
-  return y + 72;
+  return y + 48;
+}
+function fittedText(
+  c: CanvasRenderingContext2D,
+  value: string,
+  y: number,
+  size = 46,
+  maxLines = 2,
+  font = "Georgia",
+) {
+  c.save();
+  c.font = `${size}px ${font}`;
+  c.fillStyle = "#622535";
+  c.textAlign = "center";
+  const rows: string[] = [];
+  let row = "";
+  for (const word of value.split(/\s+/)) {
+    const candidate = row ? `${row} ${word}` : word;
+    if (row && c.measureText(candidate).width > 680) {
+      rows.push(row);
+      row = word;
+    } else row = candidate;
+  }
+  if (row) rows.push(row);
+  if (rows.length > maxLines) rows[maxLines - 1] += "…";
+  rows.slice(0, maxLines).forEach((text, i) => c.fillText(text, 450, y + i * (size + 10), 690));
+  c.restore();
+}
+function pageLabel(c: CanvasRenderingContext2D, label: string, y: number) {
+  c.save();
+  c.font = "bold 27px Arial";
+  c.letterSpacing = "4px";
+  c.fillStyle = "#91672f";
+  c.textAlign = "center";
+  c.fillText(label, 450, y);
+  c.restore();
 }
 function pageTexture(
   image: HTMLImageElement,
@@ -139,69 +174,32 @@ function pageTexture(
   canvas.height = 1200;
   const c = canvas.getContext("2d")!;
   c.drawImage(image, 0, 0, 900, 1200);
-  let y = 295;
   if (side === 0) {
-    const content = document.createElement("canvas");
-    content.width = 900;
-    content.height = 1800;
-    const identity = content.getContext("2d")!;
-    const brandFont =
-      a.typography === "Minimal" || a.typography === "Futuristic"
-        ? "Arial"
-        : a.typography === "Handwritten"
-          ? "cursive"
-          : a.typography === "Bold" || a.typography === "Streetwear"
-            ? "Arial Black, Arial, sans-serif"
-            : "Georgia";
-    y = lines(
-      identity,
-      a.brand || "Your next chapter",
-      95,
-      82,
-      "#54162b",
-      `bold ${brandFont}`,
-    );
-    y = lines(identity, a.name || "Your name", y + 18, 56);
-    y = lines(
-      identity,
-      a.industry || "Creative discovery",
-      y + 15,
-      64,
-      "#6b2438",
-      "bold Georgia",
-    );
+    pageLabel(c, "YOUR BRAND", 245);
+    fittedText(c, a.brand || "Your next chapter", 305, 70, 2, "Georgia");
+    pageLabel(c, "NAME", 425);
+    fittedText(c, a.name || "Your name", 480, 51);
+    pageLabel(c, "CREATIVE ROLE", 565);
+    fittedText(c, a.industry || "Creative discovery", 620, 50);
     if (a.origin) {
-      y = lines(identity, "FROM", y + 20, 24, "#856034", "Arial");
-      y = lines(identity, a.origin, y + 4, 42);
+      pageLabel(c, "FROM", 705);
+      fittedText(c, a.origin, 750, 39);
     }
-    y = lines(identity, "YOUR NEXT CHAPTER", y + 30, 26, "#856034", "Arial");
-    for (const goal of passportGoals(a.stage || "Explore possibilities"))
-      y = goalLine(identity, goal, y + 8);
-    // Keep long names and all four goals clear of the mountain illustration.
-    c.drawImage(content, 0, 0, 900, y, 0, 210, 900, 760);
+    const goals = passportGoals(a.stage || "Explore possibilities");
+    const goalStart = a.origin ? (goals.length > 2 ? 810 : 850) : 755;
+    pageLabel(c, "YOUR NEXT CHAPTER", goalStart);
+    goals.slice(0, 4).forEach((goal, i) => goalLine(c, goal, goalStart + 55 + i * 48));
   } else {
-    const content = document.createElement("canvas");
-    content.width = 900;
-    content.height = 1500;
-    const choices = content.getContext("2d")!;
-    y = 55;
-    const rows = [
-      ["STYLE", a.direction || "Open to SALRAZA’s direction"],
-      ["TYPOGRAPHY", a.typography || "Open to SALRAZA’s direction"],
-      ...(a.personality ? [["FEEL", a.personality]] : []),
-      [
-        "CREATIVE INTERESTS",
-        a.services.join(" + ") || "Let’s explore together",
-      ],
-    ];
-    for (const [label, value] of rows) {
-      y = lines(choices, label, y, 32, "#856034", "Arial");
-      y =
-        label === "STYLE" || label === "TYPOGRAPHY"
-          ? expressiveChoice(choices, value, y + 42)
-          : lines(choices, value, y + 10, 58) + 24;
+    pageLabel(c, "STYLE", 245);
+    expressiveChoice(c, a.direction || "Open to SALRAZA’s direction", 305);
+    pageLabel(c, "TYPOGRAPHY", 440);
+    expressiveChoice(c, a.typography || "Open to SALRAZA’s direction", 500);
+    if (a.personality) {
+      pageLabel(c, "FEEL", 575);
+      fittedText(c, a.personality, 625, 43);
     }
-    c.drawImage(content, 0, 0, 900, y, 0, 220, 900, Math.min(y, 620));
+    pageLabel(c, "CREATIVE INTERESTS", a.personality ? 735 : 600);
+    fittedText(c, a.services.join(" + ") || "Let’s explore together", a.personality ? 785 : 655, 42);
     // Legacy drafts may contain color names without refined HEX values.
     const palette = a.colors.map(
       (name, i) =>
@@ -209,22 +207,23 @@ function pageTexture(
         COLORS.find((color) => color.name === name)?.hex ||
         "#6c1830",
     );
-    const paletteY = 790;
-    lines(c, "YOUR COLOR STORY", paletteY, 32, "#856034", "Arial");
+    const paletteY = a.personality ? 865 : 800;
+    pageLabel(c, "YOUR COLOR STORY", paletteY);
     const count = Math.min(palette.length, 8);
     palette.slice(0, 8).forEach((hex, i) => {
       const columns = Math.min(count, 4);
-      const x = 450 - ((columns - 1) * 150 + 100) / 2 + (i % 4) * 150;
-      const top = paletteY + 25 + Math.floor(i / 4) * 130;
+      const x = 450 - ((columns - 1) * 135 + 78) / 2 + (i % 4) * 135;
+      const top = paletteY + 27 + Math.floor(i / 4) * 82;
       c.fillStyle = hex;
-      c.fillRect(x, top, 100, 100);
+      c.fillRect(x, top, 78, 58);
       c.strokeStyle = "#85603455";
-      c.strokeRect(x, top, 100, 100);
+      c.strokeRect(x, top, 78, 58);
       c.fillStyle = "#54162b";
-      c.font = "22px Arial";
-      c.fillText(hex.toUpperCase(), x + 50, top + 126);
+      c.font = "19px Arial";
+      c.textAlign = "center";
+      c.fillText(hex.toUpperCase(), x + 39, top + 78);
     });
-    if (!count) lines(c, "Open to exploration", paletteY + 65, 38);
+    if (!count) fittedText(c, "Open to exploration", paletteY + 60, 38);
   }
   const t = new THREE.CanvasTexture(canvas);
   t.colorSpace = THREE.SRGBColorSpace;

@@ -231,11 +231,11 @@ function Gallery({ s, slot }: { s: Section; slot: ReactNode }) {
               <Txt s={s} k="title" as="h2" className="title-lit mt-4 block font-display text-4xl font-black uppercase sm:text-6xl" />
             </Reveal>
           </Movable>
-          <Link
-            href="/portfolio"
+            <Link
+              href="/portfolio"
             className="focus-brand w-fit rounded-full border border-ink/30 px-6 py-3 text-xs font-bold uppercase tracking-[0.15em] text-ink transition-colors hover:border-accent-bright hover:text-accent-bright"
           >
-            <Txt s={s} k="link" />
+              {textOf(s, "link").replace(/[→↗←➜]/g, "").trim()}
           </Link>
         </div>
         <Movable s={s} id="grid" label="Photo grid" className="mt-12">
@@ -278,7 +278,6 @@ function Vault({ s }: { s: Section }) {
               className="focus-brand mt-8 inline-flex items-center gap-3 rounded-full bg-[#f5c84c] px-8 py-4 text-xs font-bold uppercase tracking-[0.15em] text-[#160b0d] transition duration-300 hover:-translate-y-0.5 hover:bg-white"
             >
               <Txt s={s} k="cta" />
-              <span aria-hidden>→</span>
             </Link>
           </div>
         </Reveal>
@@ -301,7 +300,7 @@ function Quote({ s }: { s: Section }) {
           <p className="mx-auto mt-4 block max-w-lg text-base text-ink-muted sm:text-lg">Tell us your goals, explore your style, and see where we could take your brand.</p>
         </Movable>
         <Movable s={s} id="form" label="Brand Lab invitation" className="mt-10 text-center">
-          <Link href="/brand-lab" className="focus-brand inline-flex min-h-14 items-center justify-center rounded-full bg-spark px-8 py-4 font-display text-sm font-black uppercase tracking-wide text-[#160b0d] transition hover:bg-accent hover:text-white">Start the Brand Lab <span aria-hidden className="ml-3">↗</span></Link>
+          <Link href="/brand-lab" className="focus-brand inline-flex min-h-14 items-center justify-center rounded-full bg-spark px-8 py-4 font-display text-sm font-black uppercase tracking-wide text-[#160b0d] transition hover:bg-accent hover:text-white">Start the Brand Lab</Link>
           <p className="mt-4 text-sm text-ink-muted">A quick creative discovery experience, made for your next move.</p>
         </Movable>
       </div>
