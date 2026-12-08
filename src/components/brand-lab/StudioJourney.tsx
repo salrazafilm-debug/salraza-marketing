@@ -15,10 +15,6 @@ type Props = {
     key: K,
     value: BrandLabAnswers[K],
   ) => void;
-  addFiles: (files: FileList | null) => void;
-  uploads: { preview: string; caption: string }[];
-  removeUpload: (i: number) => void;
-  caption: (i: number, v: string) => void;
   download: () => void;
   submit: () => void;
   available: boolean;
@@ -125,7 +121,6 @@ export function StudioJourney(p: Props) {
   }
 
   const heading = useRef<HTMLHeadingElement>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
     try {
       const saved = JSON.parse(
@@ -598,51 +593,8 @@ export function StudioJourney(p: Props) {
         {section === 2 && (
           <div className="lab-inspiration">
             <p className="lab-lead">
-              A photo, a color, a feeling. Bring what you love—or leave this
-              chapter open.
+              A color, a feeling, or a link you love. Leave this chapter open if you prefer.
             </p>
-            <div
-              className="lab-drop"
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                p.addFiles(e.dataTransfer.files);
-              }}
-            >
-              <span aria-hidden>+</span>
-              <h2>A little inspiration goes a long way.</h2>
-              <p>Up to 6 images, 8 MB each. JPG, PNG, WebP, or HEIC.</p>
-              <button onClick={() => fileInput.current?.click()}>
-                Choose images
-              </button>
-              <input
-                hidden
-                ref={fileInput}
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/heic"
-                multiple
-                onChange={(e) => {
-                  p.addFiles(e.target.files);
-                  e.target.value = "";
-                }}
-              />
-            </div>
-            {p.uploads.length > 0 && (
-              <div className="lab-uploads">
-                {p.uploads.map((u, i) => (
-                  <figure key={u.preview}>
-                    <img src={u.preview} alt={`Your reference ${i + 1}`} />
-                    <input
-                      aria-label={`Caption ${i + 1}`}
-                      value={u.caption}
-                      placeholder="What do you love about this?"
-                      onChange={(e) => p.caption(i, e.target.value)}
-                    />
-                    <button onClick={() => p.removeUpload(i)}>Remove</button>
-                  </figure>
-                ))}
-              </div>
-            )}
             <label className="lab-note">
               A link you love
               <div className="lab-link">
