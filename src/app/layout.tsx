@@ -6,9 +6,9 @@ import { FilmGrain, SiteAtmosphere } from "@/components/cinema/SiteAtmosphere";
 import { MODE_BOOT_SCRIPT } from "@/components/cinema/mode";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-const title = "Salraza Marketing — Social media, photography & video";
+const title = "SALRAZA — DC, MD, VA Video & Photography Media Team";
 const description =
-  "Salraza Marketing is Bruce: social media management, photography and short-form video. We treat clients like family and take them as far as they can go.";
+  "SALRAZA is a video and photography media team serving DC, MD, and VA. We create brand identities, websites, social content, and visual stories.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

@@ -210,15 +210,6 @@ function About({ s }: { s: Section }) {
             <Txt s={s} k="body" as="p" className="block max-w-xl text-base text-ink/85 sm:text-lg" />
           </Reveal>
         </Movable>
-        <Movable s={s} id="signatures" label="Signatures">
-          <Reveal delay={240} className="mt-4 flex items-center gap-6 sm:gap-10">
-            <img
-              src="/signatures/bruce-signature.png"
-              alt="Bruce's signature"
-              className="h-auto w-24 invert mix-blend-screen light:invert-0 light:mix-blend-multiply sm:w-40"
-            />
-          </Reveal>
-        </Movable>
       </div>
     </section>
   );
@@ -293,26 +284,22 @@ function Vault({ s }: { s: Section }) {
   );
 }
 
-function Quote({ s, slot }: { s: Section; slot: ReactNode }) {
+function Quote({ s }: { s: Section }) {
   return (
     <section id="quote" className="px-4 py-24 sm:px-6 sm:py-28">
       <div className="mx-auto max-w-[900px]">
         <Movable s={s} id="heading" label="Heading" className="text-center">
           <Reveal>
-            <Eyebrow s={s} />
+            <p className="font-script text-3xl text-spark">Work with us</p>
           </Reveal>
           <Reveal delay={80}>
-            <Txt s={s} k="title" as="h2" className="title-lit mt-4 block font-display text-4xl font-black uppercase sm:text-6xl" />
+            <h2 className="title-lit mt-4 block font-display text-4xl font-black uppercase sm:text-6xl">Let’s discover your brand.</h2>
           </Reveal>
-          <Txt s={s} k="body" as="p" className="mx-auto mt-4 block max-w-lg text-base text-ink-muted sm:text-lg" />
+          <p className="mx-auto mt-4 block max-w-lg text-base text-ink-muted sm:text-lg">Tell us your goals, explore your style, and see where we could take your brand.</p>
         </Movable>
-        <Movable s={s} id="form" label="Form" className="mt-12">
-          <div
-            data-mode="light"
-            className="relative overflow-hidden rounded-2xl bg-[#fbf7f2] p-4 text-ink shadow-[0_50px_100px_-40px_rgba(20,4,10,.75)] ring-1 ring-black/5 sm:p-8"
-          >
-            {slot}
-          </div>
+        <Movable s={s} id="form" label="Brand Lab invitation" className="mt-10 text-center">
+          <Link href="/brand-lab" className="focus-brand inline-flex min-h-14 items-center justify-center rounded-full bg-spark px-8 py-4 font-display text-sm font-black uppercase tracking-wide text-[#160b0d] transition hover:bg-accent hover:text-white">Start the Brand Lab <span aria-hidden className="ml-3">↗</span></Link>
+          <p className="mt-4 text-sm text-ink-muted">A quick creative discovery experience, made for your next move.</p>
         </Movable>
       </div>
     </section>
@@ -510,7 +497,7 @@ function renderSection(s: Section, slots: Slots) {
     case "vault":
       return <Vault s={s} />;
     case "quote":
-      return <Quote s={s} slot={slots.quote} />;
+      return <Quote s={s} />;
     case "textBlock":
       return <TextBlock s={s} />;
     case "banner":

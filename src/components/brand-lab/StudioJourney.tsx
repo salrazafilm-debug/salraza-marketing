@@ -98,6 +98,7 @@ export function StudioJourney(p: Props) {
   const [link, setLink] = useState("");
   const [returnToPassport, setReturnToPassport] = useState(false);
   const touchStart = useRef(0);
+  const touchStartY = useRef(0);
   const selectedStyles = a.direction.split(" + ").filter(Boolean);
   const goals = passportGoals(a.stage);
   function toggleGoal(value: string) {
@@ -175,6 +176,18 @@ export function StudioJourney(p: Props) {
       setReturnToPassport(false);
       go(4);
       return;
+    }
+    if (section === 3) {
+      const service = projects[project].service;
+      if (typeof a.serviceResponses?.[service] !== "boolean") {
+        setNotice("Choose Yes or No, or use Skip, before moving on.");
+        return;
+      }
+      if (project < projects.length - 1) {
+        setProject(project + 1);
+        setNotice("");
+        return;
+      }
     }
     go(Math.min(4, section + 1));
   }
@@ -691,19 +704,21 @@ export function StudioJourney(p: Props) {
             </div>
             <article
               className={`lab-project ${projects[project].category === "Photography" ? "project-photo" : ""} ${projects[project].category === "Websites" ? "project-web" : ""}`}
-              onTouchStart={(e) => {
-                touchStart.current = e.changedTouches[0].clientX;
-              }}
-              onTouchEnd={(e) => {
-                const delta = touchStart.current - e.changedTouches[0].clientX;
-                if (Math.abs(delta) > 50)
-                  setProject(
-                    (project + (delta > 0 ? 1 : projects.length - 1)) %
-                      projects.length,
-                  );
-              }}
             >
-              <div className="lab-project-art">
+              <div className="lab-project-art"
+                onTouchStart={(e) => {
+                  touchStart.current = e.changedTouches[0].clientX;
+                  touchStartY.current = e.changedTouches[0].clientY;
+                }}
+                onTouchEnd={(e) => {
+                  const dx = touchStart.current - e.changedTouches[0].clientX;
+                  const dy = touchStartY.current - e.changedTouches[0].clientY;
+                  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                    if (dx > 0) next();
+                    else setProject(Math.max(0, project - 1));
+                  }
+                }}
+              >
                 <img
                   src={projects[project].image}
                   alt={
@@ -760,11 +775,18 @@ export function StudioJourney(p: Props) {
                   <span>0{project + 1} / 04</span>
                   <button
                     aria-label="Next project"
-                    onClick={() => setProject((project + 1) % projects.length)}
+                    onClick={next}
                   >
                     Next
                   </button>
                 </div>
+                {typeof a.serviceResponses?.[projects[project].service] !== "boolean" && (
+                  <button className="lab-project-skip" onClick={() => {
+                    setNotice("");
+                    if (project < projects.length - 1) setProject(project + 1);
+                    else go(4);
+                  }}>Skip this question</button>
+                )}
               </div>
             </article>
             {projects[project].category === "Photography" && (

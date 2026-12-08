@@ -478,7 +478,19 @@ export function Passport3D({ answers }: { answers: BrandLabAnswers }) {
   const [reduced, setReduced] = useState(false);
   const [sound, setSound] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [mobile, setMobile] = useState(false);
   const audio = useRef<AudioContext | null>(null);
+  const mobilePages = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (mobile && turn === 1) mobilePages.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [mobile, turn]);
+  useEffect(() => {
+    const mobileQuery = window.matchMedia("(max-width: 600px)");
+    const updateMobile = () => setMobile(mobileQuery.matches);
+    updateMobile();
+    mobileQuery.addEventListener("change", updateMobile);
+    return () => mobileQuery.removeEventListener("change", updateMobile);
+  }, []);
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const listener = () => setReduced(mq.matches);
@@ -520,7 +532,43 @@ export function Passport3D({ answers }: { answers: BrandLabAnswers }) {
       className="passport-three"
       aria-label="Interactive 3D creative passport"
     >
-      <div className="passport-canvas">
+      <div className="passport-mobile">
+        {turn === 0 ? (
+          <button className="passport-mobile-cover" type="button" onClick={() => flip(1)} aria-expanded={false}>
+            <img src="/brand-lab/passport-cover.webp" alt="SALRAZA burgundy and gold creative passport cover" />
+            <span>Open your passport</span>
+          </button>
+        ) : <button className="passport-mobile-close" type="button" onClick={() => flip(0)}>Close passport</button>}
+        {turn === 1 && (
+          <div className="passport-mobile-pages" ref={mobilePages}>
+            <div className="passport-mobile-page">
+              <p className="passport-mobile-kicker">SALRAZA · CREATIVE PASSPORT</p>
+              <h2>{answers.brand || "Your next chapter"}</h2>
+              <p className="passport-mobile-name">{answers.name || "Your name"}</p>
+              <div className="passport-mobile-rule" />
+              <span>CREATIVE ROLE</span><strong>{answers.industry || "Creative discovery"}</strong>
+              {answers.origin && <><span>FROM</span><strong>{answers.origin}</strong></>}
+              <span>YOUR NEXT CHAPTER</span>
+              <ul>{passportGoals(answers.stage || "Explore possibilities").map((goal) => <li key={goal}>{goal}</li>)}</ul>
+            </div>
+            <div className="passport-mobile-page">
+              <p className="passport-mobile-kicker">YOUR CREATIVE DIRECTION</p>
+              <span>STYLE</span><strong className="passport-mobile-style">{answers.direction || "Open to SALRAZA’s direction"}</strong>
+              <span>TYPOGRAPHY</span><strong>{answers.typography || "Open to SALRAZA’s direction"}</strong>
+              {answers.personality && <><span>FEEL</span><strong>{answers.personality}</strong></>}
+              <span>COLOR STORY</span>
+              <div className="passport-mobile-colors">
+                {answers.colors.length ? answers.colors.map((name, i) => {
+                  const hex = answers.paletteHexes?.[i] || COLORS.find((color) => color.name === name)?.hex || "#6c1830";
+                  return <div key={`${name}-${i}`}><i style={{ backgroundColor: hex }} /><small>{hex.toUpperCase()}</small></div>;
+                }) : <strong>Open to exploration</strong>}
+              </div>
+              <span>CREATIVE INTERESTS</span><strong>{answers.services.join(" · ") || "Let’s explore together"}</strong>
+            </div>
+          </div>
+        )}
+      </div>
+      {!mobile && <div className="passport-canvas">
         {failed ? (
           <div className="passport-fallback">
             <p>3D is unavailable on this device.</p>
@@ -567,11 +615,11 @@ export function Passport3D({ answers }: { answers: BrandLabAnswers }) {
             </mesh>
           </Canvas>
         )}
-      </div>
+      </div>}
       <div className="passport-screen-reader" aria-hidden={failed || undefined}>
         <PassportText answers={answers} />
       </div>
-      <div className="passport-controls">
+      {!mobile && <div className="passport-controls">
         <button
           onClick={() => flip(turn === 0 ? 1 : 0)}
           aria-expanded={turn === 1}
@@ -581,15 +629,15 @@ export function Passport3D({ answers }: { answers: BrandLabAnswers }) {
         <span aria-live="polite">
           {turn === 0 ? "Your creative passport" : "Your creative identity"}
         </span>
-      </div>
-      <button
+      </div>}
+      {!mobile && <button
         className="passport-sound"
         aria-pressed={sound}
         onClick={() => setSound(!sound)}
       >
         Paper sound {sound ? "on" : "off"}
-      </button>
-      <p className="passport-hint">Tap the passport to open or close.</p>
+      </button>}
+      {!mobile && <p className="passport-hint">Tap the passport to open or close.</p>}
     </section>
   );
 }
