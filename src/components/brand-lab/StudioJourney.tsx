@@ -30,23 +30,23 @@ const chapters = [
 ];
 const styles = [
   {
-    name: "Professional Minimal",
+    name: "Minimal",
     line: "Clear. Confident. Considered.",
-    sample: "Less. Better.",
+    sample: "MINIMAL",
   },
-  { name: "Bold", line: "Unmistakable. Unapologetic.", sample: "MAKE A MARK." },
+  { name: "Bold", line: "Unmistakable. Unapologetic.", sample: "BOLD" },
   {
     name: "Creative",
     line: "Expressive. Original. Yours.",
-    sample: "A little unexpected.",
+    sample: "CREATIVE",
   },
   {
     name: "Luxury",
     line: "Refined. Intentional. Timeless.",
-    sample: "The finer details.",
+    sample: "LUXURY",
   },
 ];
-const projects = [
+const originalProjects = [
   {
     category: "Photography",
     title: "Every frame tells a story.",
@@ -76,6 +76,12 @@ const projects = [
     service: "Website",
   },
 ];
+const projects = [
+  originalProjects[1],
+  originalProjects[2],
+  originalProjects[0],
+  originalProjects[3],
+];
 export function StudioJourney(p: Props) {
   const a = p.answers;
   const [section, setSection] = useState(0);
@@ -84,6 +90,33 @@ export function StudioJourney(p: Props) {
   const [project, setProject] = useState(0);
   const [notice, setNotice] = useState("");
   const [link, setLink] = useState("");
+  const [returnToPassport, setReturnToPassport] = useState(false);
+  const touchStart = useRef(0);
+  const selectedStyles = a.direction.split(" + ").filter(Boolean);
+  const goals = a.stage.split(" + ").filter(Boolean);
+  function toggleGoal(value: string) {
+    p.update(
+      "stage",
+      goals.includes(value)
+        ? goals.filter((v) => v !== value).join(" + ")
+        : [...goals, value].join(" + "),
+    );
+  }
+  function toggleStyle(value: string) {
+    if (selectedStyles.includes(value))
+      p.update(
+        "direction",
+        selectedStyles.filter((v) => v !== value).join(" + "),
+      );
+    else if (selectedStyles.length < 2)
+      p.update("direction", [...selectedStyles, value].join(" + "));
+    else setNotice("Pick up to two styles, or deselect one to try another.");
+  }
+  function edit(section: number) {
+    setReturnToPassport(true);
+    go(section);
+  }
+
   const heading = useRef<HTMLHeadingElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -108,23 +141,7 @@ export function StudioJourney(p: Props) {
     a.industry.trim() &&
     a.stage
   );
-  const styleDone = !!(
-    styles.some((s) => s.name === a.direction) && a.colors.length
-  );
-  const progress = Math.round(
-    ([
-      a.name.trim(),
-      a.brand.trim(),
-      a.industry.trim(),
-      a.stage,
-      styles.some((s) => s.name === a.direction),
-      a.colors.length,
-      styles.some((s) => s.name === a.direction) && a.typography,
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email),
-    ].filter(Boolean).length /
-      8) *
-      100,
-  );
+  const progress = Math.round(((section + 1) / chapters.length) * 100);
   const palette = a.colors.map(
     (n, i) =>
       a.paletteHexes?.[i] || COLORS.find((c) => c.name === n)?.hex || "#6c1830",
@@ -148,10 +165,9 @@ export function StudioJourney(p: Props) {
       setNotice("Add your name, brand, profession, and next move to continue.");
       return;
     }
-    if (section === 1 && !styleDone) {
-      setNotice(
-        "Choose a style and at least one color. You can change them later.",
-      );
+    if (returnToPassport) {
+      setReturnToPassport(false);
+      go(4);
       return;
     }
     go(Math.min(4, section + 1));
@@ -196,10 +212,10 @@ export function StudioJourney(p: Props) {
   }
   const title = [
     "LET’S DISCOVER YOUR BRAND.",
-    "Make it feel like you.",
-    "What speaks to you?",
+    `What speaks to you${a.name ? ", " + a.name : ""}?`,
+    `Have something in mind${a.name ? ", " + a.name : ""}?`,
     "See what we create.",
-    "Your world. All together.",
+    `Here’s your direction so far${a.name ? ", " + a.name : ""}.`,
   ][section];
   return (
     <div
@@ -233,12 +249,18 @@ export function StudioJourney(p: Props) {
           <strong>
             0{section + 1} / 05 — {chapters[section]}
           </strong>
-          <span>{p.sent ? 100 : progress}% complete</span>
+          <span>
+            {p.sent
+              ? "Passport shared"
+              : section === 4
+                ? "Ready to review"
+                : `Chapter ${section + 1} of 5`}
+          </span>
         </div>
         <div
           className="lab-track"
           role="progressbar"
-          aria-label="Discovery progress"
+          aria-label="Current chapter progress"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={p.sent ? 100 : progress}
@@ -320,15 +342,21 @@ export function StudioJourney(p: Props) {
               </label>
               <fieldset>
                 <legend>
-                  <b>04</b> What’s your next move?
+                  <b>04</b> What are you looking to do?
                 </legend>
+                <p className="lab-choice-hint">Pick whatever fits.</p>
                 <div className="lab-moves">
-                  {["Launch", "Refresh", "Grow", "Just exploring"].map((v) => (
+                  {[
+                    "Launch something new",
+                    "Refresh my look",
+                    "Reach more people",
+                    "Explore possibilities",
+                  ].map((v) => (
                     <button
                       type="button"
                       key={v}
-                      aria-pressed={a.stage === v}
-                      onClick={() => p.update("stage", v)}
+                      aria-pressed={goals.includes(v)}
+                      onClick={() => toggleGoal(v)}
                     >
                       {v}
                     </button>
@@ -343,27 +371,69 @@ export function StudioJourney(p: Props) {
         )}
         {section === 1 && (
           <>
+            <p className="lab-taste">
+              A quick taste test. Nothing final—we’re just getting to know your
+              preferences.
+            </p>
+            <p className="lab-choice-hint">
+              Pick up to two that catch your eye.
+            </p>
             <div className="lab-style-options">
               {styles.map((s, i) => (
                 <button
                   key={s.name}
                   className={`lab-style-option style-${i}`}
-                  aria-pressed={a.direction === s.name}
-                  onClick={() => p.update("direction", s.name)}
+                  aria-pressed={selectedStyles.includes(s.name)}
+                  onClick={() => toggleStyle(s.name)}
                 >
-                  <span className="lab-option-name">
-                    0{i + 1} / {s.name}
-                  </span>
+                  <span className="lab-option-name">0{i + 1}</span>
                   <strong>{s.sample}</strong>
-                  <span>{s.line}</span>
-                  <i>{a.direction === s.name ? "✓" : "+"}</i>
+
+                  <i>{selectedStyles.includes(s.name) ? "✓" : "+"}</i>
                 </button>
               ))}
             </div>
+            <button
+              className="lab-skip"
+              onClick={() => {
+                p.update("direction", "");
+                setNotice("Style left open to SALRAZA’s direction.");
+              }}
+            >
+              Skip style / help me choose
+            </button>
             <div className="lab-style-details">
               <section>
-                <h2>Your color story.</h2>
+                <h2>
+                  Any colors you’re drawn to{a.name ? `, ${a.name}` : ""}?
+                </h2>
                 <p>Choose a few. Make them your own.</p>
+                <div
+                  className="lab-color-wheel"
+                  aria-label="Choose your colors"
+                >
+                  {COLORS.map((c, i) => {
+                    const angle = (i * 45 * Math.PI) / 180;
+                    const next = ((i + 1) * 45 * Math.PI) / 180;
+                    return (
+                      <button
+                        key={c.name}
+                        aria-label={`Wheel: ${c.name}`}
+                        aria-pressed={a.colors.includes(c.name)}
+                        onClick={() => color(c.name)}
+                        style={{
+                          clipPath: `polygon(50% 50%, ${50 + 50 * Math.sin(angle)}% ${50 - 50 * Math.cos(angle)}%, ${50 + 70 * Math.sin(angle + Math.PI / 8)}% ${50 - 70 * Math.cos(angle + Math.PI / 8)}%, ${50 + 50 * Math.sin(next)}% ${50 - 50 * Math.cos(next)}%)`,
+                          background: c.hex,
+                        }}
+                      />
+                    );
+                  })}
+                  <span aria-hidden>
+                    YOUR
+                    <br />
+                    PALETTE
+                  </span>
+                </div>
                 <div className="lab-colors">
                   {COLORS.map((c) => (
                     <button
@@ -400,6 +470,16 @@ export function StudioJourney(p: Props) {
                     </label>
                   ))}
                 </div>
+                <button
+                  className="lab-skip"
+                  onClick={() => {
+                    p.update("colors", []);
+                    p.update("paletteHexes", []);
+                    setNotice("Colors left open to SALRAZA’s direction.");
+                  }}
+                >
+                  Skip colors / help me choose
+                </button>
               </section>
               <section>
                 <h2>Give your name a voice.</h2>
@@ -416,8 +496,58 @@ export function StudioJourney(p: Props) {
                     </button>
                   ))}
                 </div>
+                <button
+                  className="lab-skip"
+                  onClick={() => {
+                    p.update("typography", "");
+                    setNotice("Typography left open to SALRAZA’s direction.");
+                  }}
+                >
+                  Skip typography / help me choose
+                </button>
               </section>
             </div>
+            <fieldset className="lab-feelings">
+              <legend>
+                What should people feel? <small>Optional · pick a few</small>
+              </legend>
+              <div>
+                {["Confident", "Welcome", "Curious", "Inspired", "Excited"].map(
+                  (word) => (
+                    <button
+                      key={word}
+                      aria-pressed={a.personality.split(" + ").includes(word)}
+                      onClick={() => {
+                        const values = a.personality
+                          .split(" + ")
+                          .filter(Boolean);
+                        p.update(
+                          "personality",
+                          values.includes(word)
+                            ? values.filter((v) => v !== word).join(" + ")
+                            : [...values, word].join(" + "),
+                        );
+                      }}
+                    >
+                      {word}
+                    </button>
+                  ),
+                )}
+              </div>
+            </fieldset>
+            <button
+              className="lab-skip"
+              onClick={() => {
+                p.update("direction", "");
+                p.update("colors", []);
+                p.update("paletteHexes", []);
+                p.update("typography", "");
+                go(returnToPassport ? 4 : 2);
+                setReturnToPassport(false);
+              }}
+            >
+              Skip for now — open to SALRAZA’s direction
+            </button>
           </>
         )}
         {section === 2 && (
@@ -515,7 +645,7 @@ export function StudioJourney(p: Props) {
               role="group"
               aria-label="Explore our work"
             >
-              {["Photography", "Branding & social", "Websites"].map((cat) => (
+              {["Branding & social", "Photography", "Websites"].map((cat) => (
                 <button
                   key={cat}
                   aria-pressed={projects[project].category === cat}
@@ -527,7 +657,20 @@ export function StudioJourney(p: Props) {
                 </button>
               ))}
             </div>
-            <article className={`lab-project project-${project}`}>
+            <article
+              className={`lab-project ${projects[project].category === "Photography" ? "project-photo" : ""} ${projects[project].category === "Websites" ? "project-web" : ""}`}
+              onTouchStart={(e) => {
+                touchStart.current = e.changedTouches[0].clientX;
+              }}
+              onTouchEnd={(e) => {
+                const delta = touchStart.current - e.changedTouches[0].clientX;
+                if (Math.abs(delta) > 50)
+                  setProject(
+                    (project + (delta > 0 ? 1 : projects.length - 1)) %
+                      projects.length,
+                  );
+              }}
+            >
               <div className="lab-project-art">
                 <img
                   src={projects[project].image}
@@ -540,7 +683,8 @@ export function StudioJourney(p: Props) {
               </div>
               <div className="lab-project-copy">
                 <span>Selected work / SALRAZA</span>
-                <h2>{projects[project].title}</h2>
+                <h2>{projects[project].category}</h2>
+                <h3>{projects[project].title}</h3>
                 <p>{projects[project].text}</p>
                 <button
                   className="lab-interest"
@@ -549,7 +693,7 @@ export function StudioJourney(p: Props) {
                 >
                   {a.services.includes(projects[project].service)
                     ? "✓ Added to your passport"
-                    : "I’d love something like this"}
+                    : `Interested in ${projects[project].category.toLowerCase()}?`}
                 </button>
                 <div className="lab-project-arrows">
                   <button
@@ -572,7 +716,7 @@ export function StudioJourney(p: Props) {
                 </div>
               </div>
             </article>
-            {project === 0 && (
+            {projects[project].category === "Photography" && (
               <div className="lab-photo-strip">
                 {[
                   "lady-marksmen-jerseys",
@@ -632,8 +776,22 @@ export function StudioJourney(p: Props) {
                   <span>Your direction</span>
                   <dl>
                     <dt>Style</dt>
-                    <dd>{a.direction || "Open to exploration"}</dd>
-                    <dt>Colors</dt>
+                    <dd>
+                      <button
+                        className="lab-edit-value"
+                        onClick={() => edit(1)}
+                      >
+                        {a.direction || "Open to SALRAZA’s direction"} ↗
+                      </button>
+                    </dd>
+                    <dt>
+                      <button
+                        className="lab-edit-value"
+                        onClick={() => edit(1)}
+                      >
+                        Colors ↗
+                      </button>
+                    </dt>
                     <dd className="lab-passport-swatches">
                       {palette.length
                         ? palette.map((hex, i) => (
@@ -643,13 +801,36 @@ export function StudioJourney(p: Props) {
                               title={hex}
                             />
                           ))
-                        : "To be discovered"}
+                        : "Open to SALRAZA’s direction"}
                     </dd>
                     <dt>Typography</dt>
-                    <dd>{a.typography}</dd>
+                    <dd>
+                      <button
+                        className="lab-edit-value"
+                        onClick={() => edit(1)}
+                      >
+                        {a.typography || "Open to SALRAZA’s direction"} ↗
+                      </button>
+                    </dd>
+                    <dt>Feel</dt>
+                    <dd>{a.personality || "Open to exploration"}</dd>
                     <dt>Next move</dt>
-                    <dd>{a.stage || "Explore"}</dd>
-                    <dt>Interested in</dt>
+                    <dd>
+                      <button
+                        className="lab-edit-value"
+                        onClick={() => edit(0)}
+                      >
+                        {a.stage || "Explore"} ↗
+                      </button>
+                    </dd>
+                    <dt>
+                      <button
+                        className="lab-edit-value"
+                        onClick={() => edit(3)}
+                      >
+                        Interested in ↗
+                      </button>
+                    </dt>
                     <dd>
                       {a.services.join(" + ") || "Let’s explore together"}
                     </dd>
@@ -662,7 +843,7 @@ export function StudioJourney(p: Props) {
               {open && (
                 <button onClick={() => setOpen(false)}>Close passport</button>
               )}
-              <button onClick={() => go(0)}>Edit my choices</button>
+              <button onClick={() => edit(0)}>Edit my choices</button>
               <button onClick={p.download}>Download passport</button>
             </div>
             <div className="lab-contact">
@@ -727,7 +908,12 @@ export function StudioJourney(p: Props) {
         </small>
         {section > 0 && section < 4 && (
           <button className="lab-primary" onClick={next}>
-            {section === 2 ? "Continue / skip" : "Continue"} →
+            {returnToPassport
+              ? "Return to passport"
+              : section === 2
+                ? "Continue / skip"
+                : "Continue"}{" "}
+            →
           </button>
         )}
         <span className="lab-footer-sign">Your vision. Our craft.</span>

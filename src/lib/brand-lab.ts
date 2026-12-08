@@ -179,7 +179,7 @@ export const EMPTY_ANSWERS: BrandLabAnswers = {
   paletteHexes: [],
   symbols: "",
   direction: "",
-  typography: "Bold",
+  typography: "",
   goals: "",
   ideas: "",
   services: [],
