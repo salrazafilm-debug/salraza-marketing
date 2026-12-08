@@ -198,7 +198,7 @@ function Statement({ s }: { s: Section }) {
 
 function About({ s }: { s: Section }) {
   return (
-    <section id="about" className="relative px-4 py-24 sm:px-6 sm:py-28">
+    <section id="about" className="relative px-4 pb-24 pt-12 sm:px-6 sm:pb-28 sm:pt-12">
       <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-4 text-center">
         <Movable s={s} id="heading" label="Heading">
           <Reveal>
@@ -289,7 +289,7 @@ function Vault({ s }: { s: Section }) {
 
 function Quote({ s }: { s: Section }) {
   return (
-    <section id="quote" className="px-4 pb-10 pt-20 sm:px-6 sm:pb-12 sm:pt-24">
+    <section id="quote" className="px-4 pb-4 pt-20 sm:px-6 sm:pb-4 sm:pt-24">
       <div className="mx-auto max-w-[900px]">
         <Movable s={s} id="heading" label="Heading" className="text-center">
           <Reveal>
