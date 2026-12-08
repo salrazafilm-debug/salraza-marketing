@@ -8,7 +8,7 @@ const Passport = dynamic(
 );
 import { COLORS, INDUSTRIES, type BrandLabAnswers } from "@/lib/brand-lab";
 import "./journey.css";
-import { GoalIcon, PassportChoice, passportGoals } from "./GoalIcon";
+import { GoalIcon, passportGoals } from "./GoalIcon";
 type Props = {
   answers: BrandLabAnswers;
   update: <K extends keyof BrandLabAnswers>(
@@ -788,82 +788,7 @@ export function StudioJourney(p: Props) {
         {section === 4 && (
           <>
             <Passport answers={a} />
-            <details className="lab-readable-passport" open>
-              <summary>Read or edit your passport summary</summary>
-              <h2>{a.brand}</h2>
-              <p>
-                {a.name} / {a.industry}
-              </p>{" "}
-              <dl>
-                {a.origin && (
-                  <>
-                    <dt>From</dt>
-                    <dd>
-                      <button
-                        className="lab-edit-value"
-                        onClick={() => edit(0)}
-                      >
-                        {a.origin}
-                      </button>
-                    </dd>
-                  </>
-                )}
-                <dt>Style</dt>
-                <dd>
-                  <button className="lab-edit-value" onClick={() => edit(1)}>
-                    <PassportChoice
-                      value={a.direction || "Open to SALRAZA’s direction"}
-                    />
-                  </button>
-                </dd>
-                <dt>
-                  <button className="lab-edit-value" onClick={() => edit(1)}>
-                    Colors
-                  </button>
-                </dt>
-                <dd className="lab-passport-swatches">
-                  {palette.length
-                    ? palette.map((hex, i) => (
-                        <span className="lab-passport-color" key={i}>
-                          <i style={{ background: hex }} aria-hidden="true" />
-                          <span>{hex.toUpperCase()}</span>
-                        </span>
-                      ))
-                    : "Open to SALRAZA’s direction"}
-                </dd>
-                <dt>Typography</dt>
-                <dd>
-                  <button className="lab-edit-value" onClick={() => edit(1)}>
-                    <PassportChoice
-                      value={a.typography || "Open to SALRAZA’s direction"}
-                    />
-                  </button>
-                </dd>
-                <dt>Feel</dt>
-                <dd>{a.personality || "Open to exploration"}</dd>
-                <dt>Next move</dt>
-                <dd>
-                  <button className="lab-edit-value" onClick={() => edit(0)}>
-                    <span className="passport-goal-list">
-                      {passportGoals(a.stage || "Explore possibilities").map(
-                        (goal) => (
-                          <span className="passport-goal" key={goal}>
-                            <GoalIcon goal={goal} />
-                            <span>{goal}</span>
-                          </span>
-                        ),
-                      )}
-                    </span>
-                  </button>
-                </dd>
-                <dt>
-                  <button className="lab-edit-value" onClick={() => edit(3)}>
-                    Interested in
-                  </button>
-                </dt>
-                <dd>{a.services.join(" + ") || "Let’s explore together"}</dd>
-              </dl>
-            </details>
+
             <div className="lab-passport-tools">
               <button onClick={() => edit(0)}>Edit my choices</button>
               <button onClick={p.download}>Download passport</button>

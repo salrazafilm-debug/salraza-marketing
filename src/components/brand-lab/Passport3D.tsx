@@ -106,20 +106,28 @@ function expressiveChoice(
   return y;
 }
 function goalLine(c: CanvasRenderingContext2D, goal: string, y: number) {
+  c.font = "40px Georgia";
+  const textWidth = Math.min(c.measureText(goal).width, 570);
+  const iconSize = 44,
+    gap = 18;
+  const left = 450 - (iconSize + gap + textWidth) / 2;
+  const metrics = c.measureText(goal);
+  const textMiddle =
+    y -
+    (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
   c.save();
-  c.translate(145, y - 31);
-  c.scale(1.8, 1.8);
+  c.translate(left, textMiddle - iconSize / 2);
+  c.scale(iconSize / 24, iconSize / 24);
   c.strokeStyle = "#91672f";
   c.lineWidth = 1.6;
   c.lineCap = "round";
   c.lineJoin = "round";
   goalPaths(goal).forEach((path) => c.stroke(new Path2D(path)));
   c.restore();
-  c.font = "34px Georgia";
   c.fillStyle = "#622535";
   c.textAlign = "left";
-  c.fillText(goal, 220, y, 550);
-  return y + 58;
+  c.fillText(goal, left + iconSize + gap, y, 570);
+  return y + 72;
 }
 function pageTexture(
   image: HTMLImageElement,
@@ -148,22 +156,29 @@ function pageTexture(
     y = lines(
       identity,
       a.brand || "Your next chapter",
-      85,
-      76,
+      95,
+      82,
       "#54162b",
       `bold ${brandFont}`,
     );
-    y = lines(identity, a.name || "Your name", y + 15, 46);
-    y = lines(identity, a.industry || "Creative discovery", y + 8, 38);
+    y = lines(identity, a.name || "Your name", y + 18, 56);
+    y = lines(
+      identity,
+      a.industry || "Creative discovery",
+      y + 15,
+      64,
+      "#6b2438",
+      "bold Georgia",
+    );
     if (a.origin) {
       y = lines(identity, "FROM", y + 20, 24, "#856034", "Arial");
-      y = lines(identity, a.origin, y, 36);
+      y = lines(identity, a.origin, y + 4, 42);
     }
     y = lines(identity, "YOUR NEXT CHAPTER", y + 30, 26, "#856034", "Arial");
     for (const goal of passportGoals(a.stage || "Explore possibilities"))
       y = goalLine(identity, goal, y + 8);
     // Keep long names and all four goals clear of the mountain illustration.
-    c.drawImage(content, 0, 0, 900, y, 0, 240, 900, Math.min(y, 690));
+    c.drawImage(content, 0, 0, 900, y, 0, 210, 900, 760);
   } else {
     const content = document.createElement("canvas");
     content.width = 900;
@@ -173,7 +188,7 @@ function pageTexture(
     const rows = [
       ["STYLE", a.direction || "Open to SALRAZA’s direction"],
       ["TYPOGRAPHY", a.typography || "Open to SALRAZA’s direction"],
-
+      ...(a.personality ? [["FEEL", a.personality]] : []),
       [
         "CREATIVE INTERESTS",
         a.services.join(" + ") || "Let’s explore together",
@@ -417,6 +432,47 @@ function Book({
     </group>
   );
 }
+function PassportText({ answers: a }: { answers: BrandLabAnswers }) {
+  return (
+    <dl>
+      <dt>Brand</dt>
+      <dd>{a.brand || "Your next chapter"}</dd>
+      <dt>Name</dt>
+      <dd>{a.name || "Your name"}</dd>
+      <dt>Career</dt>
+      <dd>{a.industry || "Creative discovery"}</dd>
+      {a.origin && (
+        <>
+          <dt>From</dt>
+          <dd>{a.origin}</dd>
+        </>
+      )}
+      <dt>Next chapter</dt>
+      <dd>{passportGoals(a.stage).join(", ") || "Explore possibilities"}</dd>
+      <dt>Style</dt>
+      <dd>{a.direction || "Open to SALRAZA’s direction"}</dd>
+      <dt>Typography</dt>
+      <dd>{a.typography || "Open to SALRAZA’s direction"}</dd>
+      {a.personality && (
+        <>
+          <dt>Feel</dt>
+          <dd>{a.personality}</dd>
+        </>
+      )}
+      <dt>Colors</dt>
+      <dd>
+        {a.colors
+          .map(
+            (name, i) =>
+              `${name} ${a.paletteHexes?.[i] || COLORS.find((c) => c.name === name)?.hex || ""}`,
+          )
+          .join(", ") || "Open to exploration"}
+      </dd>
+      <dt>Creative interests</dt>
+      <dd>{a.services.join(", ") || "Let’s explore together"}</dd>
+    </dl>
+  );
+}
 export function Passport3D({ answers }: { answers: BrandLabAnswers }) {
   const [turn, setTurn] = useState(0);
   const [reduced, setReduced] = useState(false);
@@ -466,10 +522,10 @@ export function Passport3D({ answers }: { answers: BrandLabAnswers }) {
     >
       <div className="passport-canvas">
         {failed ? (
-          <p>
-            3D is unavailable on this device. Your complete passport summary is
-            available below.
-          </p>
+          <div className="passport-fallback">
+            <p>3D is unavailable on this device.</p>
+            <PassportText answers={answers} />
+          </div>
         ) : (
           <Canvas
             shadows
@@ -478,7 +534,9 @@ export function Passport3D({ answers }: { answers: BrandLabAnswers }) {
             camera={{ position: [0, 0.08, 8], fov: 28 }}
             gl={{ antialias: true, alpha: true }}
             fallback={
-              <p>Your device does not support 3D. Use the summary below.</p>
+              <div className="passport-fallback" aria-hidden="true">
+                <PassportText answers={answers} />
+              </div>
             }
             onCreated={({ gl }) => {
               gl.domElement.addEventListener(
@@ -510,6 +568,9 @@ export function Passport3D({ answers }: { answers: BrandLabAnswers }) {
           </Canvas>
         )}
       </div>
+      <div className="passport-screen-reader" aria-hidden={failed || undefined}>
+        <PassportText answers={answers} />
+      </div>
       <div className="passport-controls">
         <button
           onClick={() => flip(turn === 0 ? 1 : 0)}
@@ -528,9 +589,7 @@ export function Passport3D({ answers }: { answers: BrandLabAnswers }) {
       >
         Paper sound {sound ? "on" : "off"}
       </button>
-      <p className="passport-hint">
-        Tap the passport to open or close. Read your full-size summary below.
-      </p>
+      <p className="passport-hint">Tap the passport to open or close.</p>
     </section>
   );
 }
