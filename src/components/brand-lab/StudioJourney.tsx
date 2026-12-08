@@ -1,16 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  COLORS,
-  INDUSTRIES,
-  SERVICES,
-  ideaSuggestions,
-  type BrandLabAnswers,
-} from "@/lib/brand-lab";
-import "./studio-journey.css";
-import { FutureStudio } from "./FutureStudio";
-
+import { COLORS, INDUSTRIES, type BrandLabAnswers } from "@/lib/brand-lab";
+import "./journey.css";
 type Props = {
   answers: BrandLabAnswers;
   update: <K extends keyof BrandLabAnswers>(
@@ -19,8 +11,8 @@ type Props = {
   ) => void;
   addFiles: (files: FileList | null) => void;
   uploads: { preview: string; caption: string }[];
-  removeUpload: (index: number) => void;
-  caption: (index: number, value: string) => void;
+  removeUpload: (i: number) => void;
+  caption: (i: number, v: string) => void;
   download: () => void;
   submit: () => void;
   available: boolean;
@@ -29,709 +21,717 @@ type Props = {
   error: string;
   privateLink: string;
 };
-const STEPS = [
-  "name",
-  "brand",
-  "industry",
-  "origin",
-  "based",
-  "inspiration",
-  "goals",
-  "style",
-  "typography",
-  "colors",
-  "symbols",
-  "uploads",
-  "future",
-  "passport",
+const chapters = [
+  "Your Brand",
+  "Your Style",
+  "Your Inspiration",
+  "Our Work",
+  "Your Passport",
 ];
-const CHAPTERS = [
-  "You & Your Brand",
-  "Define Your Style",
-  "Build Your Identity",
-  "See Your Future",
-  "Your Creative Passport",
+const styles = [
+  {
+    name: "Professional Minimal",
+    line: "Clear. Confident. Considered.",
+    sample: "Less. Better.",
+  },
+  { name: "Bold", line: "Unmistakable. Unapologetic.", sample: "MAKE A MARK." },
+  {
+    name: "Creative",
+    line: "Expressive. Original. Yours.",
+    sample: "A little unexpected.",
+  },
+  {
+    name: "Luxury",
+    line: "Refined. Intentional. Timeless.",
+    sample: "The finer details.",
+  },
 ];
-const STYLES = [
-  "Cinematic",
-  "Clean",
-  "Modern",
-  "Vintage",
-  "Streetwear",
-  "Luxury",
-  "Minimal",
-  "Bold",
-  "Artistic",
+const projects = [
+  {
+    category: "Photography",
+    title: "Every frame tells a story.",
+    text: "People, energy, and the moments in between. Photography that gives your world a point of view.",
+    image: "/portfolio/stadium-lights.jpg",
+    service: "Photography",
+  },
+  {
+    category: "Branding & social",
+    title: "A world built around your brand.",
+    text: "Sery Nails — a visual direction carried through color, typography, imagery, and social content.",
+    image: "/brand-lab/sery-nails.webp",
+    service: "Brand identity",
+  },
+  {
+    category: "Branding & social",
+    title: "Make every detail feel connected.",
+    text: "Treasure Booths — a warm, recognizable identity across a complete social presence.",
+    image: "/brand-lab/treasure-booths.webp",
+    service: "Social media",
+  },
+  {
+    category: "Websites",
+    title: "A place for your brand to live.",
+    text: "Sery Nails and Crabrolls. Two distinct personalities, expressed through purposeful website design.",
+    image: "/brand-lab/websites.webp",
+    service: "Website",
+  },
 ];
-const IMAGES = [
-  "stadium-lights",
-  "soccer-huddle",
-  "crew-team-photo",
-  "catering-event",
-  "lady-marksmen-jerseys",
-  "festival-fireworks",
-  "marksmen-handshake",
-  "volleyball-game",
-  "marksmen-boys-jerseys",
-];
-const photo = (index: number) =>
-  `/portfolio/${IMAGES[index % IMAGES.length]}.jpg`;
-
 export function StudioJourney(p: Props) {
-  const [step, setStep] = useState(-1);
-  const [ready, setReady] = useState(false);
-  const [completed, setCompleted] = useState<string[]>([]);
-  const [shades, setShades] = useState<Record<string, string>>({});
-  const [saved, setSaved] = useState(false);
-  const [resumeStep, setResumeStep] = useState(0);
+  const a = p.answers;
+  const [section, setSection] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [project, setProject] = useState(0);
+  const [notice, setNotice] = useState("");
+  const [link, setLink] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
     try {
-      const draft = JSON.parse(
-        localStorage.getItem("salraza-studio-progress") || "null",
+      const saved = JSON.parse(
+        localStorage.getItem("salraza-journey-v2") || "null",
       );
-      if (draft)
-        queueMicrotask(() => {
-          setCompleted(draft.completed || []);
-          setShades(draft.shades || {});
-          setResumeStep(
-            Number.isInteger(draft.step)
-              ? Math.max(0, Math.min(13, draft.step))
-              : 0,
-          );
-        });
+      if (saved)
+        queueMicrotask(() =>
+          setSection(Math.max(0, Math.min(4, Number(saved.section) || 0))),
+        );
     } catch {}
-    queueMicrotask(() => setReady(true));
+    queueMicrotask(() => setLoaded(true));
   }, []);
   useEffect(() => {
-    if (ready)
-      localStorage.setItem(
-        "salraza-studio-progress",
-        JSON.stringify({
-          completed,
-          shades,
-          step: step >= 0 ? step : resumeStep,
-        }),
-      );
-  }, [completed, shades, ready, step, resumeStep]);
-  const a = p.answers;
-  const current = STEPS[step];
-  const chapter =
-    step < 7 ? 0 : step < 9 ? 1 : step < 12 ? 2 : step === 12 ? 3 : 4;
-  const palette = a.colors.map(
-    (name) =>
-      shades[name] || COLORS.find((c) => c.name === name)?.hex || "#401b24",
+    if (loaded)
+      localStorage.setItem("salraza-journey-v2", JSON.stringify({ section }));
+  }, [section, loaded]);
+  const identityDone = !!(
+    a.name.trim() &&
+    a.brand.trim() &&
+    a.industry.trim() &&
+    a.stage
   );
-  const font =
+  const styleDone = !!(
+    styles.some((s) => s.name === a.direction) && a.colors.length
+  );
+  const progress = Math.round(
+    ([
+      a.name.trim(),
+      a.brand.trim(),
+      a.industry.trim(),
+      a.stage,
+      styles.some((s) => s.name === a.direction),
+      a.colors.length,
+      styles.some((s) => s.name === a.direction) && a.typography,
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email),
+    ].filter(Boolean).length /
+      8) *
+      100,
+  );
+  const palette = a.colors.map(
+    (n, i) =>
+      a.paletteHexes?.[i] || COLORS.find((c) => c.name === n)?.hex || "#6c1830",
+  );
+  const brandFont =
     a.typography === "Handwritten"
       ? "var(--font-caveat-brush)"
-      : a.typography === "Elegant" || a.direction === "Luxury"
-        ? "Georgia, serif"
+      : a.typography === "Elegant"
+        ? "Georgia,serif"
         : a.typography === "Minimal"
           ? "var(--font-bricolage)"
           : "var(--font-unbounded)";
-  const next = () => {
-    const value =
-      current === "style"
-        ? a.direction
-        : current === "typography"
-          ? a.typography
-          : current === "uploads"
-            ? p.uploads.length
-            : current === "future"
-              ? true
-              : a[current as keyof BrandLabAnswers];
-    if (Array.isArray(value) ? value.length > 0 : Boolean(value))
-      setCompleted((v) => [...new Set([...v, current])]);
-    p.update("paletteHexes", palette);
-    setStep((v) => Math.min(STEPS.length - 1, v + 1));
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-  const field = (key: keyof BrandLabAnswers, label: string, multi = false) => (
-    <label className="sj-answer">
-      <span>{label}</span>
-      {multi ? (
-        <textarea
-          autoFocus
-          value={String(a[key])}
-          onChange={(e) => p.update(key, e.target.value as never)}
-          rows={3}
-        />
-      ) : (
-        <input
-          autoFocus
-          list={key === "industry" ? "sj-industries" : undefined}
-          value={String(a[key])}
-          onChange={(e) => p.update(key, e.target.value as never)}
-          placeholder="Start here…"
-        />
-      )}
-      <datalist id="sj-industries">
-        {INDUSTRIES.map((i) => (
-          <option key={i}>{i}</option>
-        ))}
-      </datalist>
-    </label>
-  );
-  const titles: Record<string, string> = {
-    name: "Every story starts with someone.",
-    brand: `${a.name || "So"}, what are you building?`,
-    industry: `What does ${a.brand || "your brand"} do?`,
-    origin: "Where does your story begin?",
-    based: "Where is your world now?",
-    inspiration: "What sparked the idea?",
-    goals: "How far do you want to go?",
-    style: "What feels like you?",
-    typography: "See your name in a different light.",
-    colors: "Find your color story.",
-    symbols: "The little things mean everything.",
-    uploads: "Bring your inspiration into focus.",
-    future: `Welcome to the future of ${a.brand || "your brand"}.`,
-    passport: "Your world. All together.",
-  };
+  function go(i: number) {
+    setSection(i);
+    setNotice("");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+  function next() {
+    if (section === 0 && !identityDone) {
+      setNotice("Add your name, brand, profession, and next move to continue.");
+      return;
+    }
+    if (section === 1 && !styleDone) {
+      setNotice(
+        "Choose a style and at least one color. You can change them later.",
+      );
+      return;
+    }
+    go(Math.min(4, section + 1));
+  }
+  function color(name: string) {
+    const index = a.colors.indexOf(name);
+    if (index >= 0) {
+      p.update(
+        "colors",
+        a.colors.filter((n) => n !== name),
+      );
+      p.update(
+        "paletteHexes",
+        palette.filter((_, i) => i !== index),
+      );
+    } else {
+      p.update("colors", [...a.colors, name]);
+      p.update("paletteHexes", [
+        ...palette,
+        COLORS.find((c) => c.name === name)!.hex,
+      ]);
+    }
+  }
+  function interest(service: string) {
+    p.update(
+      "services",
+      a.services.includes(service)
+        ? a.services.filter((s) => s !== service)
+        : [...a.services, service],
+    );
+  }
+  function addLink() {
+    try {
+      const url = new URL(link);
+      if (!["https:", "http:"].includes(url.protocol)) throw Error();
+      p.update("links", [...a.links, url.href]);
+      setLink("");
+      setNotice("");
+    } catch {
+      setNotice("Add a full link beginning with https://");
+    }
+  }
+  const title = [
+    "LET’S DISCOVER YOUR BRAND.",
+    "Make it feel like you.",
+    "What speaks to you?",
+    "See what we create.",
+    "Your world. All together.",
+  ][section];
   return (
     <div
-      className={`sj-root sj-style-${a.direction.toLowerCase()}`}
+      className={`lab lab-section-${section}`}
       style={
         {
-          "--sj-brand": palette[0] || "#5a1c29",
-          "--sj-accent": palette[1] || "#f5cd55",
-          "--sj-brand-font": font,
+          "--client-font": brandFont,
+          "--client-color": palette[0] || "#68172b",
         } as React.CSSProperties
       }
     >
-      <header className="sj-header">
-        <Link href="/" className="sj-logo">
-          SALRAZA
+      <header className="lab-header">
+        <Link href="/" aria-label="SALRAZA home" className="lab-logo">
+          SALRAZA<span aria-hidden>✦</span>
         </Link>
-        <span>The Brand Lab</span>
+        <span className="lab-header-title">The Brand Lab</span>
         <button
           onClick={() => {
-            setSaved(true);
-            if (step >= 0) setResumeStep(step);
-            setStep(-1);
+            p.download();
+            setNotice(
+              "Your draft is saved on this device. A copy has also been downloaded.",
+            );
           }}
         >
-          Save & exit
+          Save draft
         </button>
+        <Link href="/">Exit</Link>
       </header>
-      {step < 0 ? (
-        <main className="sj-entrance">
-          <div className="sj-hero-copy">
-            <p className="sj-hand">A little imagination changes everything.</p>
-            <h1>
-              THE
-              <br />
-              BRAND LAB.
-            </h1>
-            <svg className="sj-stroke" viewBox="0 0 500 30" aria-hidden="true">
-              <path d="M3 21Q180-7 480 10L140 25 440 20" />
-            </svg>
-            <p>
-              Discover your identity. Shape your vision.
-              <br />
-              See what your brand could become.
-            </p>
-            <button className="sj-primary" onClick={() => setStep(resumeStep)}>
-              {saved || completed.length
-                ? "Continue your story"
-                : "Start your Brand Lab"}
-              <span>↗</span>
+      <div className="lab-progress">
+        <div className="lab-progress-label">
+          <strong>
+            0{section + 1} / 05 — {chapters[section]}
+          </strong>
+          <span>{p.sent ? 100 : progress}% complete</span>
+        </div>
+        <div
+          className="lab-track"
+          role="progressbar"
+          aria-label="Discovery progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={p.sent ? 100 : progress}
+        >
+          <span
+            style={{ transform: `scaleX(${(p.sent ? 100 : progress) / 100})` }}
+          />
+        </div>
+        <nav aria-label="Brand Lab chapters">
+          {chapters.map((c, i) => (
+            <button
+              key={c}
+              aria-label={`${i + 1}. ${c}`}
+              aria-current={i === section ? "step" : undefined}
+              onClick={() => go(i)}
+            >
+              <i>{i + 1}</i>
+              <span>{c}</span>
             </button>
-            <small>A complimentary creative discovery experience.</small>
-          </div>
-          <div className="sj-camera-scene">
-            <div className="sj-camera-halo" />
-            <img
-              src="/brand-lab/camera.webp"
-              alt="A cinema camera in warm studio light"
-            />
-            <div className="sj-contact-prints">
-              <img src={photo(0)} alt="SALRAZA photography" />
-              <img src={photo(4)} alt="SALRAZA photography" />
+          ))}
+        </nav>
+      </div>
+      <main className="lab-main">
+        <div className="lab-heading">
+          <p>The Brand Lab / Chapter 0{section + 1}</p>
+          <h1 ref={heading} tabIndex={-1}>
+            {title}
+          </h1>
+        </div>
+        {section === 0 && (
+          <form
+            className="lab-intro-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              next();
+            }}
+          >
+            <div className="lab-fields">
+              <label>
+                <span>
+                  <b>01</b> Your name
+                </span>
+                <input
+                  autoComplete="given-name"
+                  value={a.name}
+                  onChange={(e) => p.update("name", e.target.value)}
+                  placeholder="What should we call you?"
+                  maxLength={120}
+                />
+              </label>
+              <label>
+                <span>
+                  <b>02</b> Brand name
+                </span>
+                <input
+                  autoComplete="organization"
+                  value={a.brand}
+                  onChange={(e) => p.update("brand", e.target.value)}
+                  placeholder="Your brand or business"
+                  maxLength={160}
+                />
+              </label>
+              <label>
+                <span>
+                  <b>03</b> What do you do?
+                </span>
+                <input
+                  list="professions"
+                  value={a.industry}
+                  onChange={(e) => p.update("industry", e.target.value)}
+                  placeholder="Find your profession or enter your own"
+                  maxLength={120}
+                />
+                <datalist id="professions">
+                  {INDUSTRIES.map((i) => (
+                    <option key={i}>{i}</option>
+                  ))}
+                </datalist>
+              </label>
+              <fieldset>
+                <legend>
+                  <b>04</b> What’s your next move?
+                </legend>
+                <div className="lab-moves">
+                  {["Launch", "Refresh", "Grow", "Just exploring"].map((v) => (
+                    <button
+                      type="button"
+                      key={v}
+                      aria-pressed={a.stage === v}
+                      onClick={() => p.update("stage", v)}
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
             </div>
-            <span className="sj-hand">Your story deserves to be seen.</span>
-          </div>
-        </main>
-      ) : (
-        <>
-          <div className="sj-progress">
-            <div className="sj-progress-top">
-              <span>
-                0{chapter + 1} / {CHAPTERS[chapter]}
-              </span>
-              <span>
-                {Math.round((completed.length / STEPS.length) * 100)}% explored
-              </span>
+            <button type="submit" className="lab-primary lab-intro-continue">
+              Continue <span>→</span>
+            </button>
+          </form>
+        )}
+        {section === 1 && (
+          <>
+            <div className="lab-style-options">
+              {styles.map((s, i) => (
+                <button
+                  key={s.name}
+                  className={`lab-style-option style-${i}`}
+                  aria-pressed={a.direction === s.name}
+                  onClick={() => p.update("direction", s.name)}
+                >
+                  <span className="lab-option-name">
+                    0{i + 1} / {s.name}
+                  </span>
+                  <strong>{s.sample}</strong>
+                  <span>{s.line}</span>
+                  <i>{a.direction === s.name ? "✓" : "+"}</i>
+                </button>
+              ))}
             </div>
-            <div className="sj-progress-track">
-              <span
-                style={{
-                  transform: `scaleX(${completed.length / STEPS.length})`,
+            <div className="lab-style-details">
+              <section>
+                <h2>Your color story.</h2>
+                <p>Choose a few. Make them your own.</p>
+                <div className="lab-colors">
+                  {COLORS.map((c) => (
+                    <button
+                      key={c.name}
+                      aria-label={c.name}
+                      aria-pressed={a.colors.includes(c.name)}
+                      onClick={() => color(c.name)}
+                    >
+                      <i style={{ background: c.hex }} />
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+                <div className="lab-shades">
+                  {a.colors.map((n, i) => (
+                    <label key={n}>
+                      <input
+                        type="color"
+                        aria-label={`Refine ${n}`}
+                        value={palette[i]}
+                        onChange={(e) =>
+                          p.update(
+                            "paletteHexes",
+                            palette.map((hex, j) =>
+                              j === i ? e.target.value : hex,
+                            ),
+                          )
+                        }
+                      />
+                      <span>
+                        {n}
+                        <small>{palette[i]}</small>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </section>
+              <section>
+                <h2>Give your name a voice.</h2>
+                <div className="lab-font-options">
+                  {["Bold", "Minimal", "Elegant", "Handwritten"].map((font) => (
+                    <button
+                      className={`font-${font.toLowerCase()}`}
+                      aria-pressed={a.typography === font}
+                      key={font}
+                      onClick={() => p.update("typography", font)}
+                    >
+                      <strong>{a.brand || "Your Brand"}</strong>
+                      <span>{font}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </div>
+          </>
+        )}
+        {section === 2 && (
+          <div className="lab-inspiration">
+            <p className="lab-lead">
+              A photo, a color, a feeling. Bring what you love—or leave this
+              chapter open.
+            </p>
+            <div
+              className="lab-drop"
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                p.addFiles(e.dataTransfer.files);
+              }}
+            >
+              <span aria-hidden>+</span>
+              <h2>A little inspiration goes a long way.</h2>
+              <p>Up to 6 images, 8 MB each. JPG, PNG, WebP, or HEIC.</p>
+              <button onClick={() => fileInput.current?.click()}>
+                Choose images
+              </button>
+              <input
+                hidden
+                ref={fileInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/heic"
+                multiple
+                onChange={(e) => {
+                  p.addFiles(e.target.files);
+                  e.target.value = "";
                 }}
               />
             </div>
-            <nav>
-              {CHAPTERS.map((c, i) => (
+            {p.uploads.length > 0 && (
+              <div className="lab-uploads">
+                {p.uploads.map((u, i) => (
+                  <figure key={u.preview}>
+                    <img src={u.preview} alt={`Your reference ${i + 1}`} />
+                    <input
+                      aria-label={`Caption ${i + 1}`}
+                      value={u.caption}
+                      placeholder="What do you love about this?"
+                      onChange={(e) => p.caption(i, e.target.value)}
+                    />
+                    <button onClick={() => p.removeUpload(i)}>Remove</button>
+                  </figure>
+                ))}
+              </div>
+            )}
+            <label className="lab-note">
+              A link you love
+              <div className="lab-link">
+                <input
+                  type="url"
+                  placeholder="https://…"
+                  value={link}
+                  onChange={(e) => setLink(e.target.value)}
+                />
+                <button onClick={addLink}>Add link</button>
+              </div>
+            </label>
+            {a.links.map((url, i) => (
+              <div className="lab-saved-link" key={url + i}>
+                <a href={url} target="_blank" rel="noreferrer">
+                  {url}
+                </a>
                 <button
-                  key={c}
-                  className={chapter === i ? "active" : ""}
-                  onClick={() => setStep([0, 7, 9, 12, 13][i])}
+                  onClick={() =>
+                    p.update(
+                      "links",
+                      a.links.filter((_, j) => j !== i),
+                    )
+                  }
                 >
-                  <span>{i + 1}</span>
-                  {c}
+                  Remove
+                </button>
+              </div>
+            ))}
+            <label className="lab-note">
+              Anything else on your mind?
+              <textarea
+                value={a.notes}
+                onChange={(e) => p.update("notes", e.target.value)}
+                placeholder="An idea, a symbol, a dream…"
+                rows={3}
+              />
+            </label>
+          </div>
+        )}
+        {section === 3 && (
+          <>
+            <div
+              className="lab-work-tabs"
+              role="group"
+              aria-label="Explore our work"
+            >
+              {["Photography", "Branding & social", "Websites"].map((cat) => (
+                <button
+                  key={cat}
+                  aria-pressed={projects[project].category === cat}
+                  onClick={() =>
+                    setProject(projects.findIndex((p) => p.category === cat))
+                  }
+                >
+                  {cat}
                 </button>
               ))}
-            </nav>
-          </div>
-          <main className={`sj-stage sj-stage-${current}`} key={current}>
-            <div className="sj-stage-heading">
-              <p className="sj-hand">
-                {chapter === 0
-                  ? "The person behind the possibility"
-                  : CHAPTERS[chapter]}
-              </p>
-              <h1>{titles[current]}</h1>
             </div>
-            {step < 7 && (
-              <div className="sj-question-layout">
-                <div className="sj-question">
-                  {field(
-                    current as keyof BrandLabAnswers,
-                    (
-                      {
-                        name: "What should we call you?",
-                        brand: "Your brand or business name",
-                        industry: "Search your profession or enter your own",
-                        origin: "Where are you originally from?",
-                        based: "Where are you based now?",
-                        inspiration: "Tell us what inspired your business",
-                        goals: "Your goals, dreams and ambitions",
-                      } as Record<string, string>
-                    )[current],
-                    step > 4,
-                  )}
-                  <p className="sj-soft">
-                    {step === 0
-                      ? "Behind every iconic brand is a person with a point of view."
-                      : `This is where ${a.brand || "your next chapter"} begins. No perfect answers needed.`}
-                  </p>
-                </div>
-                <div className="sj-story-prop">
-                  <div className="sj-notebook">
-                    <span>
-                      SALRAZA
-                      <br />
-                      FIELD NOTES
-                    </span>
-                    <strong>
-                      {a.brand || "Everything starts\nwith an idea."}
-                    </strong>
-                    <small>{a.name || "Your story, in the making."}</small>
-                  </div>
-                  <div className="sj-pencil" />
-                </div>
+            <article className={`lab-project project-${project}`}>
+              <div className="lab-project-art">
+                <img
+                  src={projects[project].image}
+                  alt={
+                    projects[project].category === "Websites"
+                      ? "Sery Nails and Crabrolls website hero designs"
+                      : projects[project].title
+                  }
+                />
               </div>
-            )}
-            {current === "style" && (
-              <div className="sj-style-grid">
-                {STYLES.map((s, i) => (
-                  <button
-                    key={s}
-                    onClick={() => p.update("direction", s)}
-                    aria-pressed={a.direction === s}
-                    className={`sj-style-tile sj-tile-${s.toLowerCase()}`}
-                  >
-                    <img
-                      src={photo(i)}
-                      alt={`${s} visual direction using SALRAZA photography`}
-                    />
-                    <span className="sj-style-sample">
-                      {s === "Minimal"
-                        ? "Less, but more."
-                        : s === "Streetwear"
-                          ? "OWN IT."
-                          : s === "Luxury"
-                            ? "The finer things."
-                            : s}
-                    </span>
-                    <span className="sj-style-name">
-                      {s}
-                      <i>{a.direction === s ? "✓" : "+"}</i>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-            {current === "typography" && (
-              <div className="sj-type-playground">
-                {[
-                  "Bold",
-                  "Handwritten",
-                  "Streetwear",
-                  "Minimal",
-                  "Futuristic",
-                  "Elegant",
-                ].map((t) => (
-                  <button
-                    key={t}
-                    className={`sj-font-${t.toLowerCase()}`}
-                    aria-pressed={a.typography === t}
-                    onClick={() => p.update("typography", t)}
-                  >
-                    <span>{a.brand || "Your Brand"}</span>
-                    <small>{t}</small>
-                  </button>
-                ))}
-              </div>
-            )}
-            {current === "colors" && (
-              <div className="sj-color-screen">
-                <div className="sj-lens">
-                  <div className="sj-lens-rings" />
-                  <svg
-                    viewBox="0 0 400 400"
-                    aria-label="Interactive eight-color aperture"
-                  >
-                    {COLORS.map((c, i) => (
-                      <g key={c.name} transform={`rotate(${i * 45} 200 200)`}>
-                        <path
-                          d="M200 42A158 158 0 0 1 312 88L259 143Q229 120 200 121Z"
-                          fill={shades[c.name] || c.hex}
-                          className={a.colors.includes(c.name) ? "chosen" : ""}
-                          role="button"
-                          tabIndex={0}
-                          aria-label={`Select ${c.name}`}
-                          aria-pressed={a.colors.includes(c.name)}
-                          onClick={() =>
-                            p.update(
-                              "colors",
-                              a.colors.includes(c.name)
-                                ? a.colors.filter((v) => v !== c.name)
-                                : [...a.colors, c.name],
-                            )
-                          }
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              p.update(
-                                "colors",
-                                a.colors.includes(c.name)
-                                  ? a.colors.filter((v) => v !== c.name)
-                                  : [...a.colors, c.name],
-                              );
-                            }
-                          }}
-                        />
-                      </g>
-                    ))}
-                  </svg>
-                  <span className="sj-lens-center">
-                    SALRAZA
-                    <br />
-                    <b>COLOR OPTICS</b>
-                    <small>Choose your perspective</small>
-                  </span>
-                </div>
-                <div className="sj-palette-controls">
-                  <p className="sj-hand">A new perspective.</p>
-                  <p>
-                    Select the colors you gravitate toward. Then make each shade
-                    your own.
-                  </p>
-                  <div className="sj-color-buttons">
-                    {COLORS.map((c) => (
-                      <button
-                        key={c.name}
-                        aria-pressed={a.colors.includes(c.name)}
-                        onClick={() =>
-                          p.update(
-                            "colors",
-                            a.colors.includes(c.name)
-                              ? a.colors.filter((v) => v !== c.name)
-                              : [...a.colors, c.name],
-                          )
-                        }
-                      >
-                        <i style={{ background: c.hex }} />
-                        {c.name}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="sj-shades">
-                    {a.colors.map((name) => (
-                      <label key={name}>
-                        <input
-                          type="color"
-                          aria-label={`Refine ${name}`}
-                          value={
-                            shades[name] ||
-                            COLORS.find((c) => c.name === name)!.hex
-                          }
-                          onChange={(e) =>
-                            setShades((v) => ({ ...v, [name]: e.target.value }))
-                          }
-                        />
-                        <span>
-                          {name}
-                          <small>
-                            {shades[name] ||
-                              COLORS.find((c) => c.name === name)!.hex}
-                          </small>
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-            {current === "symbols" && (
-              <div className="sj-symbol-screen">
-                <div className="sj-symbols">
-                  {[
-                    "Animals",
-                    "Places",
-                    "Textures",
-                    "Numbers",
-                    "Objects",
-                    "Memories",
-                  ].map((s, i) => (
-                    <button
-                      key={s}
-                      onClick={() =>
-                        p.update(
-                          "symbols",
-                          `${a.symbols}${a.symbols ? ", " : ""}${s}: `,
-                        )
-                      }
-                    >
-                      <img src={photo(i)} alt="" />
-                      <span>{s}</span>
-                    </button>
-                  ))}
-                </div>
-                {field(
-                  "symbols",
-                  "Animals, symbols, places or textures that mean something to you",
-                  true,
-                )}
-              </div>
-            )}
-            {current === "uploads" && (
-              <div className="sj-inspiration">
-                <label
-                  className="sj-drop"
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    p.addFiles(e.dataTransfer.files);
-                  }}
+              <div className="lab-project-copy">
+                <span>Selected work / SALRAZA</span>
+                <h2>{projects[project].title}</h2>
+                <p>{projects[project].text}</p>
+                <button
+                  className="lab-interest"
+                  aria-pressed={a.services.includes(projects[project].service)}
+                  onClick={() => interest(projects[project].service)}
                 >
-                  <span>+</span>
-                  <strong>Leave a little inspiration on the table.</strong>
-                  <small>
-                    Choose or drop up to 6 JPG, PNG, WebP or HEIC images. 8 MB
-                    each.
-                  </small>
-                  <input
-                    type="file"
-                    multiple
-                    accept="image/jpeg,image/png,image/webp,image/heic"
-                    onChange={(e) => p.addFiles(e.target.files)}
+                  {a.services.includes(projects[project].service)
+                    ? "✓ Added to your passport"
+                    : "I’d love something like this"}
+                </button>
+                <div className="lab-project-arrows">
+                  <button
+                    aria-label="Previous project"
+                    onClick={() =>
+                      setProject(
+                        (project + projects.length - 1) % projects.length,
+                      )
+                    }
+                  >
+                    ←
+                  </button>
+                  <span>0{project + 1} / 04</span>
+                  <button
+                    aria-label="Next project"
+                    onClick={() => setProject((project + 1) % projects.length)}
+                  >
+                    →
+                  </button>
+                </div>
+              </div>
+            </article>
+            {project === 0 && (
+              <div className="lab-photo-strip">
+                {[
+                  "lady-marksmen-jerseys",
+                  "crew-team-photo",
+                  "catering-event",
+                ].map((n) => (
+                  <img
+                    key={n}
+                    loading="lazy"
+                    src={`/portfolio/${n}.jpg`}
+                    alt="SALRAZA portfolio photography"
                   />
-                </label>
-                <div className="sj-polaroids">
-                  {p.uploads.map((u, i) => (
-                    <div key={u.preview}>
-                      <img src={u.preview} alt={`Your inspiration ${i + 1}`} />
-                      <input
-                        aria-label={`Caption ${i + 1}`}
-                        placeholder="What speaks to you?"
-                        value={u.caption}
-                        onChange={(e) => p.caption(i, e.target.value)}
-                      />
-                      <button onClick={() => p.removeUpload(i)}>Remove</button>
-                    </div>
-                  ))}
-                </div>
-                {field(
-                  "social",
-                  "An inspiration link or social profile (optional)",
-                )}
+                ))}
               </div>
             )}
-            {current === "future" && (
-              <>
-                <p className="sj-stage-intro">
-                  Your choices, brought to life. Select an object to explore.
-                </p>
-                <FutureStudio answers={a} image={p.uploads[0]?.preview} />
-                <div className="sj-live-controls">
-                  <label>
-                    Brand name
-                    <input
-                      value={a.brand}
-                      onChange={(e) => p.update("brand", e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Typography
-                    <select
-                      value={a.typography}
-                      onChange={(e) => p.update("typography", e.target.value)}
-                    >
-                      {[
-                        "Bold",
-                        "Handwritten",
-                        "Streetwear",
-                        "Minimal",
-                        "Futuristic",
-                        "Elegant",
-                      ].map((t) => (
-                        <option key={t}>{t}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Direction
-                    <select
-                      value={a.direction}
-                      onChange={(e) => p.update("direction", e.target.value)}
-                    >
-                      {STYLES.map((t) => (
-                        <option key={t}>{t}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Primary color
-                    <input
-                      type="color"
-                      aria-label="Studio primary color"
-                      value={a.paletteHexes[0] || "#5a1c29"}
-                      onChange={(e) =>
-                        p.update("paletteHexes", [
-                          e.target.value,
-                          ...(a.paletteHexes.length ? a.paletteHexes.slice(1) : ["#d5a35b", "#e8d5b6"]),
-                        ])
-                      }
-                    />
-                  </label>
-                </div>
-                <p className="sj-soft">
-                  Exploratory concepts imagined by SALRAZA. A starting point for
-                  our creative conversation.
-                </p>
-              </>
-            )}
-            {current === "passport" && (
-              <div className="sj-passport-layout">
-                <div className="sj-passport-book">
-                  <span>SALRAZA</span>
-                  <svg viewBox="0 0 100 100" aria-hidden="true">
-                    <circle cx="50" cy="50" r="39" />
-                    <ellipse cx="50" cy="50" rx="18" ry="39" />
-                    <path d="M11 50H89M20 27H80M20 73H80" />
-                  </svg>
-                  <strong>
-                    CREATIVE
-                    <br />
-                    PASSPORT
-                  </strong>
-                  <small>{a.brand || "Your brand"}</small>
-                </div>
-                <div className="sj-passport-summary">
-                  <h2>{a.brand}</h2>
-                  <p>
-                    {a.name} / {a.industry}
-                  </p>
-                  <dl>
-                    <dt>Your story</dt>
-                    <dd>{a.inspiration || "Ready to explore"}</dd>
-                    <dt>Your direction</dt>
-                    <dd>
-                      {a.direction} / {a.typography}
-                    </dd>
-                    <dt>Your colors</dt>
-                    <dd>{a.colors.join(", ")}</dd>
-                    <dt>Your ambition</dt>
-                    <dd>{a.goals || "A new chapter"}</dd>
-                  </dl>
-                  <div className="sj-services">
-                    {SERVICES.map((s) => (
-                      <button
-                        key={s}
-                        aria-pressed={a.services.includes(s)}
-                        onClick={() =>
-                          p.update(
-                            "services",
-                            a.services.includes(s)
-                              ? a.services.filter((v) => v !== s)
-                              : [...a.services, s],
-                          )
-                        }
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="sj-soft">
-                    Ideas for your next chapter:{" "}
-                    {ideaSuggestions(a.industry).slice(0, 3).join(", ")}.
-                  </p>
-                  <label className="sj-email">
-                    Your email
-                    <input
-                      type="email"
-                      value={a.email}
-                      onChange={(e) => p.update("email", e.target.value)}
-                    />
-                  </label>
-                  <div className="sj-passport-actions">
-                    <button className="sj-primary" onClick={p.download}>
-                      Download passport
-                    </button>
-                    <button
-                      disabled={!p.available || p.submitting}
-                      onClick={p.submit}
-                    >
-                      {p.submitting ? "Sending…" : "Let's grow together"}
-                    </button>
-                  </div>
-                  {!p.available && (
-                    <p className="sj-soft">
-                      Explore and download your passport. Submissions are
-                      temporarily unavailable.
-                    </p>
-                  )}
-                  {p.sent && (
-                    <p role="status">
-                      Your vision is with SALRAZA.{" "}
-                      <a href={p.privateLink}>View private passport</a>
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-            {p.error && (
-              <p role="alert" className="sj-error">
-                {p.error}
-              </p>
-            )}
-          </main>
-          <footer className="sj-step-footer">
-            <button onClick={() => setStep((v) => v - 1)}>← Back</button>
-            <span>
-              {step + 1} / {STEPS.length}{" "}
-              <small>Your answers are saved on this device</small>
-            </span>
-            {step < STEPS.length - 1 && (
-              <button className="sj-primary" onClick={next}>
-                Continue <span>→</span>
+          </>
+        )}
+        {section === 4 && (
+          <>
+            <div className={`lab-passport ${open ? "is-open" : ""}`}>
+              <button
+                className="lab-passport-cover"
+                aria-expanded={open}
+                onClick={() => setOpen(!open)}
+                aria-label={
+                  open
+                    ? "Close creative passport"
+                    : "Open your creative passport"
+                }
+              >
+                <span>SALRAZA</span>
+                <svg viewBox="0 0 100 100" aria-hidden>
+                  <circle cx="50" cy="50" r="27" />
+                  <path d="M50 6V15M50 85V94M6 50H15M85 50H94M19 19L26 26M74 74L81 81M19 81L26 74M74 26L81 19" />
+                </svg>
+                <strong>
+                  CREATIVE
+                  <br />
+                  PASSPORT
+                </strong>
+                <small>{a.brand || "Your next chapter"}</small>
+                <em>{open ? "Tap to close" : "Open your next chapter →"}</em>
               </button>
-            )}
-          </footer>
-        </>
-      )}
+              <div
+                className="lab-passport-spread"
+                aria-hidden={!open}
+                inert={!open}
+              >
+                <section>
+                  <span>Your next chapter</span>
+                  <h2>{a.brand || "Your brand"}</h2>
+                  <p>{a.industry || "Your world"}</p>
+                  <i>A story worth seeing.</i>
+                  <small>{a.name}</small>
+                </section>
+                <section>
+                  <span>Your direction</span>
+                  <dl>
+                    <dt>Style</dt>
+                    <dd>{a.direction || "Open to exploration"}</dd>
+                    <dt>Colors</dt>
+                    <dd className="lab-passport-swatches">
+                      {palette.length
+                        ? palette.map((hex, i) => (
+                            <i
+                              key={i}
+                              style={{ background: hex }}
+                              title={hex}
+                            />
+                          ))
+                        : "To be discovered"}
+                    </dd>
+                    <dt>Typography</dt>
+                    <dd>{a.typography}</dd>
+                    <dt>Next move</dt>
+                    <dd>{a.stage || "Explore"}</dd>
+                    <dt>Interested in</dt>
+                    <dd>
+                      {a.services.join(" + ") || "Let’s explore together"}
+                    </dd>
+                  </dl>
+                  <small>Imagined with SALRAZA</small>
+                </section>
+              </div>
+            </div>
+            <div className="lab-passport-tools">
+              {open && (
+                <button onClick={() => setOpen(false)}>Close passport</button>
+              )}
+              <button onClick={() => go(0)}>Edit my choices</button>
+              <button onClick={p.download}>Download passport</button>
+            </div>
+            <div className="lab-contact">
+              <h2>Let’s create together.</h2>
+              <p>
+                A complimentary creative conversation about where you could go
+                next.
+              </p>
+              <label>
+                Your email
+                <input
+                  type="email"
+                  autoComplete="email"
+                  value={a.email}
+                  placeholder="you@yourbrand.com"
+                  onChange={(e) => p.update("email", e.target.value)}
+                />
+              </label>
+              <button
+                className="lab-primary"
+                disabled={!p.available || p.submitting || p.sent}
+                onClick={p.submit}
+              >
+                {p.submitting
+                  ? "Sending your passport…"
+                  : p.sent
+                    ? "Passport received"
+                    : "Send my passport →"}
+              </button>
+              {!p.available && (
+                <p className="lab-fine">
+                  Online submissions are currently unavailable. Download your
+                  passport to keep your choices.
+                </p>
+              )}
+              {p.sent && (
+                <p role="status">
+                  Your vision is with SALRAZA.{" "}
+                  <a href={p.privateLink}>View your private passport</a>
+                </p>
+              )}
+              <small>
+                Your information is used to respond to your inquiry.
+              </small>
+            </div>
+          </>
+        )}
+        {(notice || p.error) && (
+          <p className="lab-notice" role="status">
+            {notice || p.error}
+          </p>
+        )}
+      </main>
+      <footer className="lab-footer">
+        <button disabled={section === 0} onClick={() => go(section - 1)}>
+          ← Back
+        </button>
+        <small>
+          Your answers save as you go.
+          <br />
+          Images stay in this tab until submitted.
+        </small>
+        {section > 0 && section < 4 && (
+          <button className="lab-primary" onClick={next}>
+            {section === 2 ? "Continue / skip" : "Continue"} →
+          </button>
+        )}
+        <span className="lab-footer-sign">Your vision. Our craft.</span>
+      </footer>
     </div>
   );
 }
