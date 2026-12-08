@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 /** Fixed, decorative background behind every page: burgundy glow, a soft
  * light beam, film scratches and moving grain. Styles live in globals.css. */
 export function SiteAtmosphere() {
+  const path = usePathname();
+  if (path?.startsWith("/brand-lab")) return null;
   return (
     <div aria-hidden className="atmo">
       <div className="atmo-beam" />
@@ -24,6 +26,7 @@ export function SiteAtmosphere() {
 export function FilmGrain() {
   // Inside a client's vault the page stays clean: no grain, scratches or fade.
   const pathname = usePathname();
+  if (pathname?.startsWith("/brand-lab")) return null;
   if (/^\/clients\/[^/]+\/vault/.test(pathname ?? "")) return null;
   return (
     <>

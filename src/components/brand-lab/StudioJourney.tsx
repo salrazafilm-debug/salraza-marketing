@@ -1,6 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+const Passport = dynamic(
+  () => import("./Passport3D").then((m) => m.Passport3D),
+  { ssr: false, loading: () => <p>Preparing your creative passport�</p> },
+);
 import { COLORS, INDUSTRIES, type BrandLabAnswers } from "@/lib/brand-lab";
 import "./journey.css";
 type Props = {
@@ -769,113 +774,55 @@ export function StudioJourney(p: Props) {
         )}
         {section === 4 && (
           <>
-            <div className={`lab-passport ${open ? "is-open" : ""}`}>
-              <button
-                className="lab-passport-cover"
-                aria-expanded={open}
-                onClick={() => setOpen(!open)}
-                aria-label={
-                  open
-                    ? "Close creative passport"
-                    : "Open your creative passport"
-                }
-              >
-                <span>SALRAZA</span>
-                <svg viewBox="0 0 100 100" aria-hidden>
-                  <circle cx="50" cy="50" r="27" />
-                  <path d="M50 6V15M50 85V94M6 50H15M85 50H94M19 19L26 26M74 74L81 81M19 81L26 74M74 26L81 19" />
-                </svg>
-                <strong>
-                  CREATIVE
-                  <br />
-                  PASSPORT
-                </strong>
-                <small>{a.brand || "Your next chapter"}</small>
-                <em>{open ? "Tap to close" : "Open your next chapter"}</em>
-              </button>
-              <div
-                className="lab-passport-spread"
-                aria-hidden={!open}
-                inert={!open}
-              >
-                <section>
-                  <span>Your next chapter</span>
-                  <h2>{a.brand || "Your brand"}</h2>
-                  <p>{a.industry || "Your world"}</p>
-                  <i>A story worth seeing.</i>
-                  <small>{a.name}</small>
-                </section>
-                <section>
-                  <span>Your direction</span>
-                  <dl>
-                    <dt>Style</dt>
-                    <dd>
-                      <button
-                        className="lab-edit-value"
-                        onClick={() => edit(1)}
-                      >
-                        {a.direction || "Open to SALRAZA’s direction"}
-                      </button>
-                    </dd>
-                    <dt>
-                      <button
-                        className="lab-edit-value"
-                        onClick={() => edit(1)}
-                      >
-                        Colors
-                      </button>
-                    </dt>
-                    <dd className="lab-passport-swatches">
-                      {palette.length
-                        ? palette.map((hex, i) => (
-                            <i
-                              key={i}
-                              style={{ background: hex }}
-                              title={hex}
-                            />
-                          ))
-                        : "Open to SALRAZA’s direction"}
-                    </dd>
-                    <dt>Typography</dt>
-                    <dd>
-                      <button
-                        className="lab-edit-value"
-                        onClick={() => edit(1)}
-                      >
-                        {a.typography || "Open to SALRAZA’s direction"}
-                      </button>
-                    </dd>
-                    <dt>Feel</dt>
-                    <dd>{a.personality || "Open to exploration"}</dd>
-                    <dt>Next move</dt>
-                    <dd>
-                      <button
-                        className="lab-edit-value"
-                        onClick={() => edit(0)}
-                      >
-                        {a.stage || "Explore"}
-                      </button>
-                    </dd>
-                    <dt>
-                      <button
-                        className="lab-edit-value"
-                        onClick={() => edit(3)}
-                      >
-                        Interested in
-                      </button>
-                    </dt>
-                    <dd>
-                      {a.services.join(" + ") || "Let’s explore together"}
-                    </dd>
-                  </dl>
-                  <small>Imagined with SALRAZA</small>
-                </section>
-              </div>
-            </div>
+            <Passport answers={a} />
+            <details className="lab-readable-passport">
+              <summary>Read or edit your passport summary</summary>
+              <h2>{a.brand}</h2>
+              <p>
+                {a.name} / {a.industry}
+              </p>{" "}
+              <dl>
+                <dt>Style</dt>
+                <dd>
+                  <button className="lab-edit-value" onClick={() => edit(1)}>
+                    {a.direction || "Open to SALRAZA’s direction"}
+                  </button>
+                </dd>
+                <dt>
+                  <button className="lab-edit-value" onClick={() => edit(1)}>
+                    Colors
+                  </button>
+                </dt>
+                <dd className="lab-passport-swatches">
+                  {palette.length
+                    ? palette.map((hex, i) => (
+                        <i key={i} style={{ background: hex }} title={hex} />
+                      ))
+                    : "Open to SALRAZA’s direction"}
+                </dd>
+                <dt>Typography</dt>
+                <dd>
+                  <button className="lab-edit-value" onClick={() => edit(1)}>
+                    {a.typography || "Open to SALRAZA’s direction"}
+                  </button>
+                </dd>
+                <dt>Feel</dt>
+                <dd>{a.personality || "Open to exploration"}</dd>
+                <dt>Next move</dt>
+                <dd>
+                  <button className="lab-edit-value" onClick={() => edit(0)}>
+                    {a.stage || "Explore"}
+                  </button>
+                </dd>
+                <dt>
+                  <button className="lab-edit-value" onClick={() => edit(3)}>
+                    Interested in
+                  </button>
+                </dt>
+                <dd>{a.services.join(" + ") || "Let’s explore together"}</dd>
+              </dl>
+            </details>
             <div className="lab-passport-tools">
-              {open && (
-                <button onClick={() => setOpen(false)}>Close passport</button>
-              )}
               <button onClick={() => edit(0)}>Edit my choices</button>
               <button onClick={p.download}>Download passport</button>
             </div>
