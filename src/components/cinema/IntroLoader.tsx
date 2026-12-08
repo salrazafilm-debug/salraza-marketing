@@ -88,7 +88,7 @@ export function IntroLoader({ preload, minMs = 2200 }: { preload: string[]; minM
                 style={{ width: `${pct}%`, transition: "width .2s" }}
               />
             </div>
-            <p className="text-[11px] uppercase tracking-[0.35em] text-white/50">Loading the reel</p>
+            <p className="text-[11px] uppercase tracking-[0.35em] text-white/50">Loading media</p>
           </div>
           <button
             type="button"

@@ -1,8 +1,6 @@
 import { SiteHeader } from "@/components/SiteHeader";
-import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { PortfolioGrid } from "@/components/PortfolioGrid";
-import { QuoteForm } from "@/components/QuoteForm";
 import { IntroLoader } from "@/components/cinema/IntroLoader";
 import { RecBar } from "@/components/cinema/RecBar";
 import { PHOTOS } from "@/components/cinema/photos";
@@ -16,20 +14,22 @@ export const dynamic = "force-dynamic";
 const PRELOAD = PHOTOS.map((p) => p.thumb);
 
 export default async function Home() {
-  const layout = await getHomepageLayout();
+  const savedLayout = await getHomepageLayout();
+  const layout = {
+    ...savedLayout,
+    sections: savedLayout.sections.map((section) => {
+      if (section.type === "hero") return { ...section, text: { ...section.text, sig: "DC, MD, VA — Video & Photography Media Team" } };
+      if (section.type === "statement" && section.text.eyebrow?.toLowerCase() === "bruce") return { ...section, text: { ...section.text, eyebrow: "SALRAZA" } };
+      if (section.type === "about" && (!section.text.title || section.text.title.toLowerCase() === "bruce")) return { ...section, text: { ...section.text, title: "The SALRAZA team" } };
+      return section;
+    }),
+  };
   return (
     <ThemeScope theme={layout.theme}>
       <IntroLoader preload={PRELOAD} />
       <SiteHeader revealImmediately />
       <main className="overflow-x-clip">
-        <HomeSections layout={layout} slots={{ gallery: <PortfolioGrid limit={6} />, quote: <QuoteForm /> }} />
-        <section className="mx-auto max-w-[1200px] border-t border-line px-4 py-20 sm:px-6" aria-labelledby="brand-lab-heading">
-          <p className="font-script text-3xl text-spark">Work with us</p>
-          <div className="mt-5 grid items-end gap-8 md:grid-cols-[1.5fr_1fr]">
-            <h2 id="brand-lab-heading" className="font-display text-4xl font-black leading-tight text-ink sm:text-6xl">TELL US WHERE YOU WANT TO GO.</h2>
-            <div><p className="mb-6 max-w-md text-lg text-ink-muted">Take a few minutes in the SALRAZA Brand Lab to explore your style and tell us your goals.</p><Link href="/brand-lab" className="focus-brand inline-flex bg-spark px-6 py-4 font-bold text-on-highlighter hover:bg-accent hover:text-white">Discover your brand</Link></div>
-          </div>
-        </section>
+        <HomeSections layout={layout} slots={{ gallery: <PortfolioGrid limit={6} />, quote: null }} />
       </main>
       <Footer />
       <RecBar />

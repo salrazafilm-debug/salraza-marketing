@@ -166,7 +166,7 @@ export const SECTION_LIBRARY: Record<SectionType, LibraryEntry> = {
     description: "Big SALRAZA title, scribbles and the photo strip.",
     single: true,
     defaults: {
-      sig: "Bruce",
+      sig: "DC, MD, VA — Video & Photography Media Team",
       title: "SALRAZA",
       tagline: "Social media, photography & websites.",
       spark: "The sky is the limit.",
@@ -180,7 +180,7 @@ export const SECTION_LIBRARY: Record<SectionType, LibraryEntry> = {
     description: "One big sentence in three colours.",
     single: false,
     defaults: {
-      eyebrow: "Bruce",
+      eyebrow: "SALRAZA",
       part1: "We frame",
       part2: "your story like it belongs",
       part3: "on the big screen",
@@ -220,11 +220,11 @@ export const SECTION_LIBRARY: Record<SectionType, LibraryEntry> = {
   },
   about: {
     label: "About us",
-    description: "Bruce with signature.",
+    description: "The SALRAZA media team.",
     single: true,
     defaults: {
       eyebrow: "About us",
-      title: "Bruce",
+      title: "The SALRAZA team",
       body:
         "We love camera work — it's our passion and we love helping people. That is our brand. We want to share our skills and talents to help everyone with a want to grow their business — in the end we are all family in this infinite universe.",
     },
@@ -249,10 +249,10 @@ export const SECTION_LIBRARY: Record<SectionType, LibraryEntry> = {
     },
   },
   quote: {
-    label: "Quote form",
-    description: "The contact / quote request form.",
+    label: "Brand Lab invitation",
+    description: "Invite visitors into the Brand Lab.",
     single: true,
-    defaults: { eyebrow: "Get started", title: "Let's build together", body: "Picture the win, we'll get you there." },
+    defaults: { eyebrow: "Work with us", title: "Let’s discover your brand", body: "Tell us your goals and explore your style." },
   },
   textBlock: {
     label: "Text block",

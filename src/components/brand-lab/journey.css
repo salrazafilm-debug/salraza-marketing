@@ -1626,6 +1626,7 @@
 .lab-project-arrows button {
   min-height: 44px;
 }
+.lab-project-skip { min-height: 44px; padding: .65rem 0; background: transparent; color: #e8c9a5; text-decoration: underline; text-underline-offset: 4px; }
 .lab-project-copy h2 {
   color: var(--gold);
 }
