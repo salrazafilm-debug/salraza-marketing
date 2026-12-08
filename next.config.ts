@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async headers() {
+    return [{ source: "/brand-lab/passport/:path*", headers: [
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "Cache-Control", value: "private, no-store" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    ] }];
+  },
   // Lets the dev server (HMR, JS chunks) load when this machine is opened
   // from another device on the LAN, e.g. testing the site on a phone via
   // http://<this-machine's-LAN-IP>:3000 — otherwise Next.js blocks those

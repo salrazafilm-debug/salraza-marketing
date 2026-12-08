@@ -1,0 +1,595 @@
+"use client";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import type { BrandLabAnswers } from "@/lib/brand-lab";
+import { COLORS } from "@/lib/brand-lab";
+import { goalPaths, passportGoals } from "./GoalIcon";
+import "./passport-3d.css";
+const W = 1.2,
+  H = 1.6,
+  N = 24;
+function geometry(depth: number) {
+  const g = new THREE.BoxGeometry(W, H, depth, N, 2);
+  g.translate(W / 2, 0, 0);
+  const indices: number[] = [],
+    weights: number[] = [];
+  const pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = Math.max(0, Math.min(W, pos.getX(i)));
+    const segment = Math.min(N - 1, Math.floor((x / W) * N));
+    const fraction = (x / W) * N - segment;
+    indices.push(segment, segment + 1, 0, 0);
+    weights.push(1 - fraction, fraction, 0, 0);
+  }
+  g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(indices, 4));
+  g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(weights, 4));
+  return g;
+}
+function lines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  y: number,
+  size = 35,
+  color = "#622535",
+  font = "Georgia",
+) {
+  const emphasis = font.startsWith("bold ")
+    ? "bold "
+    : font.startsWith("italic ")
+      ? "italic "
+      : "";
+  ctx.font = `${emphasis}${size}px ${font.replace(/^(bold|italic) /, "")}`;
+  ctx.fillStyle = color;
+  ctx.textAlign = "center";
+  let row = "";
+  const out: string[] = [];
+  for (const word of text.split(" ")) {
+    if (ctx.measureText(row + word).width > 660 && row) {
+      out.push(row.trim());
+      row = "";
+    }
+    row += word + " ";
+  }
+  out.push(row.trim());
+  out.slice(0, 3).forEach((v, i) => ctx.fillText(v, 450, y + i * (size + 14)));
+  return y + out.slice(0, 3).length * (size + 14);
+}
+function expressiveChoice(
+  c: CanvasRenderingContext2D,
+  value: string,
+  y: number,
+) {
+  for (const item of value.split(" + ")) {
+    c.save();
+    c.textAlign = "center";
+    if (item === "Luxury") {
+      const metal = c.createLinearGradient(0, y - 50, 0, y + 16);
+      metal.addColorStop(0, "#484b52");
+      metal.addColorStop(0.35, "#eeeeed");
+      metal.addColorStop(0.55, "#767b83");
+      metal.addColorStop(0.76, "#dddfe3");
+      metal.addColorStop(1, "#555961");
+      c.font = "46px Georgia";
+      c.letterSpacing = "9px";
+      const width = c.measureText("LUXURY").width + 28;
+      c.fillStyle = "#302a2b";
+      c.fillRect(450 - width / 2, y - 48, width, 66);
+      c.fillStyle = metal;
+      c.fillText("LUXURY", 450, y);
+    } else if (item === "Bold" || item === "Streetwear") {
+      c.fillStyle = "#611a30";
+      c.font = "900 62px Arial Black, Arial, sans-serif";
+      c.fillText(item.toUpperCase(), 450, y);
+      // A second fine stroke gives system sans fonts the same substantial weight.
+      c.strokeStyle = "#611a30";
+      c.lineWidth = 1.5;
+      c.strokeText(item.toUpperCase(), 450, y);
+    } else if (item === "Creative" || item === "Handwritten") {
+      c.fillStyle = "#8e4934";
+      c.font = "italic 54px cursive";
+      c.fillText(item, 450, y);
+    } else if (item === "Minimal" || item === "Futuristic") {
+      c.fillStyle = "#272426";
+      c.font = "32px Arial";
+      c.letterSpacing = "8px";
+      c.fillText(item.toUpperCase(), 450, y);
+    } else {
+      const end = lines(c, item, y, 44);
+      c.restore();
+      y = Math.max(y + 88, end + 10);
+      continue;
+    }
+    c.restore();
+    y += 88;
+  }
+  return y;
+}
+function goalLine(c: CanvasRenderingContext2D, goal: string, y: number) {
+  c.font = "40px Georgia";
+  const textWidth = Math.min(c.measureText(goal).width, 570);
+  const iconSize = 44,
+    gap = 18;
+  const left = 450 - (iconSize + gap + textWidth) / 2;
+  const metrics = c.measureText(goal);
+  const textMiddle =
+    y -
+    (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
+  c.save();
+  c.translate(left, textMiddle - iconSize / 2);
+  c.scale(iconSize / 24, iconSize / 24);
+  c.strokeStyle = "#91672f";
+  c.lineWidth = 1.6;
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  goalPaths(goal).forEach((path) => c.stroke(new Path2D(path)));
+  c.restore();
+  c.fillStyle = "#622535";
+  c.textAlign = "left";
+  c.fillText(goal, left + iconSize + gap, y, 570);
+  return y + 72;
+}
+function pageTexture(
+  image: HTMLImageElement,
+  a: BrandLabAnswers,
+  side: number,
+) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 900;
+  canvas.height = 1200;
+  const c = canvas.getContext("2d")!;
+  c.drawImage(image, 0, 0, 900, 1200);
+  let y = 295;
+  if (side === 0) {
+    const content = document.createElement("canvas");
+    content.width = 900;
+    content.height = 1800;
+    const identity = content.getContext("2d")!;
+    const brandFont =
+      a.typography === "Minimal" || a.typography === "Futuristic"
+        ? "Arial"
+        : a.typography === "Handwritten"
+          ? "cursive"
+          : a.typography === "Bold" || a.typography === "Streetwear"
+            ? "Arial Black, Arial, sans-serif"
+            : "Georgia";
+    y = lines(
+      identity,
+      a.brand || "Your next chapter",
+      95,
+      82,
+      "#54162b",
+      `bold ${brandFont}`,
+    );
+    y = lines(identity, a.name || "Your name", y + 18, 56);
+    y = lines(
+      identity,
+      a.industry || "Creative discovery",
+      y + 15,
+      64,
+      "#6b2438",
+      "bold Georgia",
+    );
+    if (a.origin) {
+      y = lines(identity, "FROM", y + 20, 24, "#856034", "Arial");
+      y = lines(identity, a.origin, y + 4, 42);
+    }
+    y = lines(identity, "YOUR NEXT CHAPTER", y + 30, 26, "#856034", "Arial");
+    for (const goal of passportGoals(a.stage || "Explore possibilities"))
+      y = goalLine(identity, goal, y + 8);
+    // Keep long names and all four goals clear of the mountain illustration.
+    c.drawImage(content, 0, 0, 900, y, 0, 210, 900, 760);
+  } else {
+    const content = document.createElement("canvas");
+    content.width = 900;
+    content.height = 1500;
+    const choices = content.getContext("2d")!;
+    y = 55;
+    const rows = [
+      ["STYLE", a.direction || "Open to SALRAZA’s direction"],
+      ["TYPOGRAPHY", a.typography || "Open to SALRAZA’s direction"],
+      ...(a.personality ? [["FEEL", a.personality]] : []),
+      [
+        "CREATIVE INTERESTS",
+        a.services.join(" + ") || "Let’s explore together",
+      ],
+    ];
+    for (const [label, value] of rows) {
+      y = lines(choices, label, y, 32, "#856034", "Arial");
+      y =
+        label === "STYLE" || label === "TYPOGRAPHY"
+          ? expressiveChoice(choices, value, y + 42)
+          : lines(choices, value, y + 10, 58) + 24;
+    }
+    c.drawImage(content, 0, 0, 900, y, 0, 220, 900, Math.min(y, 620));
+    // Legacy drafts may contain color names without refined HEX values.
+    const palette = a.colors.map(
+      (name, i) =>
+        a.paletteHexes?.[i] ||
+        COLORS.find((color) => color.name === name)?.hex ||
+        "#6c1830",
+    );
+    const paletteY = 790;
+    lines(c, "YOUR COLOR STORY", paletteY, 32, "#856034", "Arial");
+    const count = Math.min(palette.length, 8);
+    palette.slice(0, 8).forEach((hex, i) => {
+      const columns = Math.min(count, 4);
+      const x = 450 - ((columns - 1) * 150 + 100) / 2 + (i % 4) * 150;
+      const top = paletteY + 25 + Math.floor(i / 4) * 130;
+      c.fillStyle = hex;
+      c.fillRect(x, top, 100, 100);
+      c.strokeStyle = "#85603455";
+      c.strokeRect(x, top, 100, 100);
+      c.fillStyle = "#54162b";
+      c.font = "22px Arial";
+      c.fillText(hex.toUpperCase(), x + 50, top + 126);
+    });
+    if (!count) lines(c, "Open to exploration", paletteY + 65, 38);
+  }
+  const t = new THREE.CanvasTexture(canvas);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+function Leaf({
+  index,
+  turn,
+  front,
+  back,
+  cover,
+  reduced,
+  onFlip,
+}: {
+  index: number;
+  turn: number;
+  front: THREE.Texture;
+  back: THREE.Texture;
+  cover: boolean;
+  reduced: boolean;
+  onFlip: () => void;
+}) {
+  const mesh = useMemo(() => {
+    const bones = Array.from({ length: N + 1 }, () => new THREE.Bone());
+    bones.forEach((b, i) => {
+      b.position.x = i ? W / N : 0;
+      if (i) bones[i - 1].add(b);
+    });
+    const edge = new THREE.MeshStandardMaterial({
+      color: cover ? "#4f1024" : "#dfcba5",
+      roughness: 0.8,
+    });
+    const face = (map: THREE.Texture) => {
+      let foil: THREE.CanvasTexture | null = null;
+      if (cover) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 256;
+        canvas.height = 342;
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(map.image as CanvasImageSource, 0, 0, 256, 342);
+        const pixels = ctx.getImageData(0, 0, 256, 342);
+        for (let i = 0; i < pixels.data.length; i += 4) {
+          const [r, g, b] = [
+            pixels.data[i],
+            pixels.data[i + 1],
+            pixels.data[i + 2],
+          ];
+          const v = r > g * 1.08 && g > b * 1.3 && g > 65 ? 230 : 0;
+          pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = v;
+        }
+        ctx.putImageData(pixels, 0, 0);
+        foil = new THREE.CanvasTexture(canvas);
+      }
+      return new THREE.MeshPhysicalMaterial({
+        map,
+        roughness: cover ? 0.42 : 0.82,
+        metalness: cover ? 0.9 : 0,
+        metalnessMap: foil,
+        clearcoat: cover ? 0.3 : 0,
+        bumpMap: cover ? map : null,
+        bumpScale: cover ? 0.004 : 0,
+      });
+    };
+    const m = new THREE.SkinnedMesh(geometry(cover ? 0.025 : 0.008), [
+      edge,
+      edge,
+      edge,
+      edge,
+      face(front),
+      face(back),
+    ]);
+    m.add(bones[0]);
+    m.bind(new THREE.Skeleton(bones));
+    m.castShadow = true;
+    m.receiveShadow = true;
+    m.frustumCulled = false;
+    return m;
+  }, [front, back, cover]);
+  const amount = useRef(0);
+  const invalidate = useThree((state) => state.invalidate);
+  const meshRef = useRef<THREE.SkinnedMesh>(null);
+  useEffect(
+    () => () => {
+      mesh.geometry.dispose();
+      (mesh.material as THREE.MeshPhysicalMaterial[]).forEach((m) => {
+        m.metalnessMap?.dispose();
+        m.dispose();
+      });
+      mesh.skeleton.dispose();
+    },
+    [mesh],
+  );
+  useFrame((_, dt) => {
+    const target = index < turn ? 1 : 0;
+    amount.current = reduced
+      ? target
+      : THREE.MathUtils.damp(amount.current, target, 5, Math.min(dt, 0.05));
+    const t = amount.current;
+    if (Math.abs(t - target) > 0.0001) invalidate();
+    const curl = Math.sin(t * Math.PI) * (cover ? 0.14 : 0.65);
+    if (!meshRef.current) return;
+    meshRef.current.skeleton.bones.forEach((bone, i) => {
+      if (i === 0) bone.rotation.y = -Math.PI * t;
+      else {
+        bone.rotation.y = ((Math.sin((i / N) * Math.PI) * curl) / N) * 4;
+        bone.rotation.x = ((Math.sin((i / N) * Math.PI) * curl) / N) * 0.4;
+      }
+    });
+    meshRef.current.position.z = (index < turn ? index : -index) * 0.014;
+  });
+  return (
+    <primitive
+      object={mesh}
+      ref={meshRef}
+      onClick={(e: { stopPropagation: () => void }) => {
+        e.stopPropagation();
+        onFlip();
+      }}
+      onPointerOver={() => {
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = "";
+      }}
+    />
+  );
+}
+function Book({
+  a,
+  turn,
+  setTurn,
+  reduced,
+}: {
+  a: BrandLabAnswers;
+  turn: number;
+  setTurn: (n: number) => void;
+  reduced: boolean;
+}) {
+  const group = useRef<THREE.Group>(null);
+  const viewport = useThree((state) => state.viewport);
+  const invalidate = useThree((state) => state.invalidate);
+  // Fit the nearest edge during the entire opening arc, not only the flat spread.
+  const scale = Math.min(
+    1.65,
+    viewport.width / 2.65,
+    (0.9 * viewport.height) / (H + (viewport.height * W) / 8),
+  );
+  const [textures, setTextures] = useState<THREE.Texture[]>([]);
+  useEffect(() => {
+    let active = true;
+    let result: THREE.Texture[] = [];
+    Promise.all(
+      [
+        "/brand-lab/passport-cover.webp",
+        "/brand-lab/passport-page-v3.webp",
+      ].map((src) => new THREE.TextureLoader().loadAsync(src)),
+    ).then(([cover, paper]) => {
+      cover.colorSpace = paper.colorSpace = THREE.SRGBColorSpace;
+      const image = paper.image as HTMLImageElement;
+      result = [
+        cover,
+        pageTexture(image, a, 0),
+        pageTexture(image, a, 1),
+        paper,
+      ];
+      if (active) setTextures(result);
+      else result.forEach((t) => t.dispose());
+    });
+    return () => {
+      active = false;
+      result.forEach((t) => t.dispose());
+    };
+  }, [a]);
+  useFrame((_, dt) => {
+    if (group.current) {
+      if (
+        Math.abs(group.current.position.x - (turn === 0 ? -0.6 * scale : 0)) >
+        0.0001
+      )
+        invalidate();
+      group.current.position.x = THREE.MathUtils.damp(
+        group.current.position.x,
+        turn === 0 ? -0.6 * scale : 0,
+        6,
+        dt,
+      );
+    }
+  });
+  return (
+    <group ref={group} rotation={[-0.06, 0.04, 0]} scale={scale}>
+      {textures.length > 0 &&
+        [0, 1].map((i) => (
+          <Leaf
+            key={i}
+            index={i}
+            turn={i === 0 ? turn : 0}
+            front={i === 0 ? textures[0] : textures[2]}
+            back={i === 0 ? textures[1] : textures[0]}
+            cover={i === 0}
+            reduced={reduced}
+            onFlip={() => setTurn(turn === 0 ? 1 : 0)}
+          />
+        ))}
+    </group>
+  );
+}
+function PassportText({ answers: a }: { answers: BrandLabAnswers }) {
+  return (
+    <dl>
+      <dt>Brand</dt>
+      <dd>{a.brand || "Your next chapter"}</dd>
+      <dt>Name</dt>
+      <dd>{a.name || "Your name"}</dd>
+      <dt>Career</dt>
+      <dd>{a.industry || "Creative discovery"}</dd>
+      {a.origin && (
+        <>
+          <dt>From</dt>
+          <dd>{a.origin}</dd>
+        </>
+      )}
+      <dt>Next chapter</dt>
+      <dd>{passportGoals(a.stage).join(", ") || "Explore possibilities"}</dd>
+      <dt>Style</dt>
+      <dd>{a.direction || "Open to SALRAZA’s direction"}</dd>
+      <dt>Typography</dt>
+      <dd>{a.typography || "Open to SALRAZA’s direction"}</dd>
+      {a.personality && (
+        <>
+          <dt>Feel</dt>
+          <dd>{a.personality}</dd>
+        </>
+      )}
+      <dt>Colors</dt>
+      <dd>
+        {a.colors
+          .map(
+            (name, i) =>
+              `${name} ${a.paletteHexes?.[i] || COLORS.find((c) => c.name === name)?.hex || ""}`,
+          )
+          .join(", ") || "Open to exploration"}
+      </dd>
+      <dt>Creative interests</dt>
+      <dd>{a.services.join(", ") || "Let’s explore together"}</dd>
+    </dl>
+  );
+}
+export function Passport3D({ answers }: { answers: BrandLabAnswers }) {
+  const [turn, setTurn] = useState(0);
+  const [reduced, setReduced] = useState(false);
+  const [sound, setSound] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const audio = useRef<AudioContext | null>(null);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const listener = () => setReduced(mq.matches);
+    listener();
+    mq.addEventListener("change", listener);
+    return () => mq.removeEventListener("change", listener);
+  }, []);
+  function flip(n: number) {
+    setTurn(n);
+    if (sound) {
+      try {
+        const ctx = audio.current || new AudioContext();
+        audio.current = ctx;
+        void ctx.resume();
+        const buffer = ctx.createBuffer(
+          1,
+          ctx.sampleRate * 0.16,
+          ctx.sampleRate,
+        );
+        const values = buffer.getChannelData(0);
+        for (let i = 0; i < values.length; i++)
+          values[i] =
+            (Math.random() * 2 - 1) *
+            Math.sin((i / values.length) * Math.PI) *
+            0.08;
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 1700;
+        source.connect(filter);
+        filter.connect(ctx.destination);
+        source.start();
+      } catch {}
+    }
+  }
+  return (
+    <section
+      className="passport-three"
+      aria-label="Interactive 3D creative passport"
+    >
+      <div className="passport-canvas">
+        {failed ? (
+          <div className="passport-fallback">
+            <p>3D is unavailable on this device.</p>
+            <PassportText answers={answers} />
+          </div>
+        ) : (
+          <Canvas
+            shadows
+            frameloop="demand"
+            dpr={[1, 1.5]}
+            camera={{ position: [0, 0.08, 8], fov: 28 }}
+            gl={{ antialias: true, alpha: true }}
+            fallback={
+              <div className="passport-fallback" aria-hidden="true">
+                <PassportText answers={answers} />
+              </div>
+            }
+            onCreated={({ gl }) => {
+              gl.domElement.addEventListener(
+                "webglcontextlost",
+                () => setFailed(true),
+                { once: true },
+              );
+            }}
+          >
+            <ambientLight intensity={1} />
+            <directionalLight
+              position={[-3, 4, 5]}
+              intensity={2.2}
+              castShadow
+              shadow-mapSize={[1024, 1024]}
+            />
+            <directionalLight
+              position={[3, -1, 3]}
+              color="#ffd68c"
+              intensity={0.9}
+            />
+            <Suspense fallback={null}>
+              <Book a={answers} turn={turn} setTurn={flip} reduced={reduced} />
+            </Suspense>
+            <mesh position={[0, 0, -0.2]} receiveShadow>
+              <planeGeometry args={[20, 20]} />
+              <shadowMaterial opacity={0.25} />
+            </mesh>
+          </Canvas>
+        )}
+      </div>
+      <div className="passport-screen-reader" aria-hidden={failed || undefined}>
+        <PassportText answers={answers} />
+      </div>
+      <div className="passport-controls">
+        <button
+          onClick={() => flip(turn === 0 ? 1 : 0)}
+          aria-expanded={turn === 1}
+        >
+          {turn === 0 ? "Open passport" : "Close passport"}
+        </button>
+        <span aria-live="polite">
+          {turn === 0 ? "Your creative passport" : "Your creative identity"}
+        </span>
+      </div>
+      <button
+        className="passport-sound"
+        aria-pressed={sound}
+        onClick={() => setSound(!sound)}
+      >
+        Paper sound {sound ? "on" : "off"}
+      </button>
+      <p className="passport-hint">Tap the passport to open or close.</p>
+    </section>
+  );
+}
