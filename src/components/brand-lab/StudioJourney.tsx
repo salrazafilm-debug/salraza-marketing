@@ -813,7 +813,6 @@ export function StudioJourney(p: Props) {
 
             <div className="lab-passport-tools">
               <button onClick={() => edit(0)}>Edit my choices</button>
-              <button onClick={p.download}>Download passport</button>
             </div>
             <div className="lab-contact">
               <h2>Let’s create together.</h2>

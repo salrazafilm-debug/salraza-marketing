@@ -233,7 +233,7 @@ export const SECTION_LIBRARY: Record<SectionType, LibraryEntry> = {
     label: "Gallery",
     description: "Recent work from the portfolio.",
     single: true,
-    defaults: { eyebrow: "Gallery", title: "Recent work", link: "Full portfolio →" },
+    defaults: { eyebrow: "Gallery", title: "Recent work", link: "Full portfolio" },
   },
   vault: {
     label: "Media Vault",
@@ -330,7 +330,7 @@ const ALL_TYPES = Object.keys(SECTION_LIBRARY) as SectionType[];
 
 export const DEFAULT_LAYOUT: HomeLayout = {
   version: 1,
-  sections: (["hero", "statement", "showcases", "vault", "gallery", "quote", "about"] as SectionType[]).map(
+  sections: (["hero", "statement", "showcases", "gallery", "quote", "vault", "about"] as SectionType[]).map(
     (type) => ({ id: type, type, text: {} })
   ),
 };

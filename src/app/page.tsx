@@ -15,14 +15,21 @@ const PRELOAD = PHOTOS.map((p) => p.thumb);
 
 export default async function Home() {
   const savedLayout = await getHomepageLayout();
+  const sections = savedLayout.sections.map((section) => {
+    if (section.type === "hero") return { ...section, text: { ...section.text, sig: "DC, MD, VA — Video & Photography Media Team" } };
+    if (section.type === "statement" && section.text.eyebrow?.toLowerCase() === "bruce") return { ...section, text: { ...section.text, eyebrow: "SALRAZA" } };
+    if (section.type === "about" && (!section.text.title || section.text.title.toLowerCase() === "bruce")) return { ...section, text: { ...section.text, title: "The SALRAZA team" } };
+    return section;
+  });
+  const vaultIndex = sections.findIndex((section) => section.type === "vault");
+  const labIndex = sections.findIndex((section) => section.type === "quote");
+  if (vaultIndex >= 0 && labIndex > vaultIndex) {
+    const [lab] = sections.splice(labIndex, 1);
+    sections.splice(vaultIndex, 0, lab);
+  }
   const layout = {
     ...savedLayout,
-    sections: savedLayout.sections.map((section) => {
-      if (section.type === "hero") return { ...section, text: { ...section.text, sig: "DC, MD, VA — Video & Photography Media Team" } };
-      if (section.type === "statement" && section.text.eyebrow?.toLowerCase() === "bruce") return { ...section, text: { ...section.text, eyebrow: "SALRAZA" } };
-      if (section.type === "about" && (!section.text.title || section.text.title.toLowerCase() === "bruce")) return { ...section, text: { ...section.text, title: "The SALRAZA team" } };
-      return section;
-    }),
+    sections,
   };
   return (
     <ThemeScope theme={layout.theme}>
