@@ -59,7 +59,10 @@ export function SectionFrame({
   /** Page-wide smooth background: skip this section's own colour. */
   plain?: boolean;
 }) {
-  const st = plain ? { ...styleOf(s), bg: undefined } : styleOf(s);
+  const baseStyle = plain ? { ...styleOf(s), bg: undefined } : styleOf(s);
+  // The published layout still holds the old, tall contact form's saved height.
+  // The compact Brand Lab invitation should size to its content instead.
+  const st = s.type === "quote" ? { ...baseStyle, fixedH: undefined } : baseStyle;
   const { editing, selSection, setFixedH, zoom, moveMode, sel } = useEdit();
   // Layout guides: a grid plus a centre line while arranging things in this section.
   const guides = editing && (moveMode || sel?.sectionId === s.id) && selSection === s.id;
@@ -286,7 +289,7 @@ function Vault({ s }: { s: Section }) {
 
 function Quote({ s }: { s: Section }) {
   return (
-    <section id="quote" className="px-4 py-24 sm:px-6 sm:py-28">
+    <section id="quote" className="px-4 pb-10 pt-20 sm:px-6 sm:pb-12 sm:pt-24">
       <div className="mx-auto max-w-[900px]">
         <Movable s={s} id="heading" label="Heading" className="text-center">
           <Reveal>
