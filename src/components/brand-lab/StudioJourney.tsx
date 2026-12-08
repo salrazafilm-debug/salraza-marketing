@@ -8,7 +8,7 @@ const Passport = dynamic(
 );
 import { COLORS, INDUSTRIES, type BrandLabAnswers } from "@/lib/brand-lab";
 import "./journey.css";
-import { GoalIcon, PassportChoice } from "./GoalIcon";
+import { GoalIcon, PassportChoice, passportGoals } from "./GoalIcon";
 type Props = {
   answers: BrandLabAnswers;
   update: <K extends keyof BrandLabAnswers>(
@@ -99,7 +99,7 @@ export function StudioJourney(p: Props) {
   const [returnToPassport, setReturnToPassport] = useState(false);
   const touchStart = useRef(0);
   const selectedStyles = a.direction.split(" + ").filter(Boolean);
-  const goals = a.stage.split(" + ").filter(Boolean);
+  const goals = passportGoals(a.stage);
   function toggleGoal(value: string) {
     p.update(
       "stage",
@@ -346,9 +346,20 @@ export function StudioJourney(p: Props) {
                   ))}
                 </datalist>
               </label>
+              <label>
+                <span>
+                  <b>04</b> Where are you from? <small>Optional</small>
+                </span>
+                <input
+                  value={a.origin}
+                  onChange={(e) => p.update("origin", e.target.value)}
+                  placeholder="State / country"
+                  maxLength={120}
+                />
+              </label>
               <fieldset>
                 <legend>
-                  <b>04</b> What are you looking to do?
+                  <b>05</b> What are you looking to do?
                 </legend>
                 <p className="lab-choice-hint">Pick whatever fits.</p>
                 <div className="lab-moves">
@@ -784,6 +795,19 @@ export function StudioJourney(p: Props) {
                 {a.name} / {a.industry}
               </p>{" "}
               <dl>
+                {a.origin && (
+                  <>
+                    <dt>From</dt>
+                    <dd>
+                      <button
+                        className="lab-edit-value"
+                        onClick={() => edit(0)}
+                      >
+                        {a.origin}
+                      </button>
+                    </dd>
+                  </>
+                )}
                 <dt>Style</dt>
                 <dd>
                   <button className="lab-edit-value" onClick={() => edit(1)}>
@@ -820,7 +844,16 @@ export function StudioJourney(p: Props) {
                 <dt>Next move</dt>
                 <dd>
                   <button className="lab-edit-value" onClick={() => edit(0)}>
-                    {a.stage || "Explore"}
+                    <span className="passport-goal-list">
+                      {passportGoals(a.stage || "Explore possibilities").map(
+                        (goal) => (
+                          <span className="passport-goal" key={goal}>
+                            <GoalIcon goal={goal} />
+                            <span>{goal}</span>
+                          </span>
+                        ),
+                      )}
+                    </span>
                   </button>
                 </dd>
                 <dt>

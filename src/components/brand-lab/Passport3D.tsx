@@ -4,6 +4,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { BrandLabAnswers } from "@/lib/brand-lab";
 import { COLORS } from "@/lib/brand-lab";
+import { goalPaths, passportGoals } from "./GoalIcon";
 import "./passport-3d.css";
 const W = 1.2,
   H = 1.6,
@@ -69,10 +70,11 @@ function expressiveChoice(
       metal.addColorStop(0.55, "#767b83");
       metal.addColorStop(0.76, "#dddfe3");
       metal.addColorStop(1, "#555961");
-      c.fillStyle = "#302a2b";
-      c.fillRect(170, y - 64, 560, 86);
       c.font = "46px Georgia";
       c.letterSpacing = "9px";
+      const width = c.measureText("LUXURY").width + 28;
+      c.fillStyle = "#302a2b";
+      c.fillRect(450 - width / 2, y - 48, width, 66);
       c.fillStyle = metal;
       c.fillText("LUXURY", 450, y);
     } else if (item === "Bold" || item === "Streetwear") {
@@ -93,12 +95,31 @@ function expressiveChoice(
       c.letterSpacing = "8px";
       c.fillText(item.toUpperCase(), 450, y);
     } else {
-      lines(c, item, y, 44);
+      const end = lines(c, item, y, 44);
+      c.restore();
+      y = Math.max(y + 88, end + 10);
+      continue;
     }
     c.restore();
     y += 88;
   }
   return y;
+}
+function goalLine(c: CanvasRenderingContext2D, goal: string, y: number) {
+  c.save();
+  c.translate(145, y - 31);
+  c.scale(1.8, 1.8);
+  c.strokeStyle = "#91672f";
+  c.lineWidth = 1.6;
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  goalPaths(goal).forEach((path) => c.stroke(new Path2D(path)));
+  c.restore();
+  c.font = "34px Georgia";
+  c.fillStyle = "#622535";
+  c.textAlign = "left";
+  c.fillText(goal, 220, y, 550);
+  return y + 58;
 }
 function pageTexture(
   image: HTMLImageElement,
@@ -112,6 +133,10 @@ function pageTexture(
   c.drawImage(image, 0, 0, 900, 1200);
   let y = 295;
   if (side === 0) {
+    const content = document.createElement("canvas");
+    content.width = 900;
+    content.height = 1800;
+    const identity = content.getContext("2d")!;
     const brandFont =
       a.typography === "Minimal" || a.typography === "Futuristic"
         ? "Arial"
@@ -121,19 +146,30 @@ function pageTexture(
             ? "Arial Black, Arial, sans-serif"
             : "Georgia";
     y = lines(
-      c,
+      identity,
       a.brand || "Your next chapter",
-      y,
+      85,
       76,
       "#54162b",
       `bold ${brandFont}`,
     );
-    y = lines(c, a.name || "Your name", y + 24, 48);
-    y = lines(c, a.industry || "Creative discovery", y + 20, 42);
-    y = lines(c, "YOUR VISION", y + 45, 30, "#9b743e");
-    lines(c, a.stage || "Open to possibilities", y + 20, 42);
-    lines(c, "A story worth seeing.", 1010, 38, "#856034", "italic Georgia");
+    y = lines(identity, a.name || "Your name", y + 15, 46);
+    y = lines(identity, a.industry || "Creative discovery", y + 8, 38);
+    if (a.origin) {
+      y = lines(identity, "FROM", y + 20, 24, "#856034", "Arial");
+      y = lines(identity, a.origin, y, 36);
+    }
+    y = lines(identity, "YOUR NEXT CHAPTER", y + 30, 26, "#856034", "Arial");
+    for (const goal of passportGoals(a.stage || "Explore possibilities"))
+      y = goalLine(identity, goal, y + 8);
+    // Keep long names and all four goals clear of the mountain illustration.
+    c.drawImage(content, 0, 0, 900, y, 0, 240, 900, Math.min(y, 690));
   } else {
+    const content = document.createElement("canvas");
+    content.width = 900;
+    content.height = 1500;
+    const choices = content.getContext("2d")!;
+    y = 30;
     const rows = [
       ["STYLE", a.direction || "Open to SALRAZA’s direction"],
       ["TYPOGRAPHY", a.typography || "Open to SALRAZA’s direction"],
@@ -144,12 +180,13 @@ function pageTexture(
       ],
     ];
     for (const [label, value] of rows) {
-      y = lines(c, label, y, 26, "#856034", "Arial");
+      y = lines(choices, label, y, 26, "#856034", "Arial");
       y =
         label === "STYLE" || label === "TYPOGRAPHY"
-          ? expressiveChoice(c, value, y + 18)
-          : lines(c, value, y + 6, 44) + 14;
+          ? expressiveChoice(choices, value, y + 32)
+          : lines(choices, value, y + 6, 44) + 14;
     }
+    c.drawImage(content, 0, 0, 900, y, 0, 270, 900, Math.min(y, 430));
     // Legacy drafts may contain color names without refined HEX values.
     const palette = a.colors.map(
       (name, i) =>
@@ -157,13 +194,13 @@ function pageTexture(
         COLORS.find((color) => color.name === name)?.hex ||
         "#6c1830",
     );
-    const paletteY = Math.min(Math.max(y + 15, 740), 790);
+    const paletteY = 720;
     lines(c, "YOUR COLOR STORY", paletteY, 26, "#856034", "Arial");
     const count = Math.min(palette.length, 8);
     palette.slice(0, 8).forEach((hex, i) => {
       const columns = Math.min(count, 4);
       const x = 450 - ((columns - 1) * 150 + 100) / 2 + (i % 4) * 150;
-      const top = paletteY + 20 + Math.floor(i / 4) * 134;
+      const top = paletteY + 20 + Math.floor(i / 4) * 130;
       c.fillStyle = hex;
       c.fillRect(x, top, 100, 100);
       c.strokeStyle = "#85603455";
@@ -328,7 +365,7 @@ function Book({
     Promise.all(
       [
         "/brand-lab/passport-cover.webp",
-        "/brand-lab/passport-page-v2.webp",
+        "/brand-lab/passport-page-v3.webp",
       ].map((src) => new THREE.TextureLoader().loadAsync(src)),
     ).then(([cover, paper]) => {
       cover.colorSpace = paper.colorSpace = THREE.SRGBColorSpace;
